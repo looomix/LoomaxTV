@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="LoomaxTV Logo">
+  <defs>
+    <linearGradient id="loomaxSky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7dd3fc" />
+      <stop offset="0.48" stop-color="#38bdf8" />
+      <stop offset="1" stop-color="#0284c7" />
+    </linearGradient>
+    <linearGradient id="loomaxMark" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#ffffff" />
+      <stop offset="1" stop-color="#e0f2fe" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#loomaxSky)" />
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.24" stroke-width="10" stroke-linecap="round">
+    <path d="M54 188 L188 258" />
+    <path d="M54 262 L188 332" />
+    <path d="M324 96 L442 162" />
+    <path d="M342 378 L452 316" />
+  </g>
+  <circle cx="398" cy="112" r="20" fill="#ffffff" fill-opacity="0.88" />
+  <path d="M168 132 V332 H348" fill="none" stroke="url(#loomaxMark)" stroke-width="76" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M272 196 L272 278 L342 237 Z" fill="url(#loomaxMark)" />
+</svg>

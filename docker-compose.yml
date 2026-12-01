@@ -1,0 +1,45 @@
+services:
+  loomax-tv:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BUILD_DATE: ${BUILD_DATE:-}
+        VCS_REF: ${VCS_REF:-}
+        VERSION: ${VERSION:-dev}
+    ports:
+      - '3000:80'
+    environment:
+      NODE_ENV: production
+      LMAX_INITIAL_VIDEO_SOURCES: ${LMAX_INITIAL_VIDEO_SOURCES:-}
+      LMAX_TMDB_API_TOKEN: ${LMAX_TMDB_API_TOKEN:-}
+      LMAX_TMDB_API_BASE_URL: ${LMAX_TMDB_API_BASE_URL:-}
+      LMAX_TMDB_IMAGE_BASE_URL: ${LMAX_TMDB_IMAGE_BASE_URL:-}
+      LMAX_ACCESS_PASSWORD: ${LMAX_ACCESS_PASSWORD:-}
+      LMAX_DISABLE_ANALYTICS: ${LMAX_DISABLE_ANALYTICS:-true}
+      LMAX_INITIAL_CONFIG: ${LMAX_INITIAL_CONFIG:-}
+      LMAX_STORAGE_TYPE: ${LMAX_STORAGE_TYPE:-}
+    restart: unless-stopped
+    container_name: loomax-tv-dev
+
+    # 日志轮转
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
+    # 资源限制
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '1.0'
+
+    # 健康检查
+    healthcheck:
+      test: ['CMD', 'wget', '--quiet', '--tries=1', '--spider', 'http://localhost:80']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
