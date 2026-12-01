@@ -3,6 +3,8 @@
 # Cloudflare Pages 部署时无需此文件：在 Dashboard -> 设置 -> 绑定 中添加名为 DB 的 D1 绑定即可。
 
 name = "loomax-tv"
+# 使用 wrangler pages deploy 时不传目录参数时必须指定此项
+pages_build_output_dir = "dist"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
 

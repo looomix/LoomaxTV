@@ -213,6 +213,8 @@ npx wrangler d1 execute loomax-tv --file=db/schema.sql
 npx wrangler pages dev dist
 ```
 
+> 使用 `wrangler pages deploy` 并通过 `wrangler.toml` 提供 D1 绑定时，配置文件中必须包含 `pages_build_output_dir`（见 `wrangler.toml.example`），否则 Wrangler 会忽略该文件，导致 `DB` 绑定未生效。构建时还需注入 `LMAX_TMDB_API_TOKEN`、`LMAX_STORAGE_TYPE=d1`、`LMAX_DISABLE_ANALYTICS=true` 等构建环境变量。
+
 ---
 
 ## Netlify 部署
