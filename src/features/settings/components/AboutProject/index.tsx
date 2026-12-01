@@ -29,7 +29,7 @@ export default function AboutProject() {
               <div className="space-y-1">
                 <h2 className="text-xl font-semibold tracking-tight md:text-2xl">Loomax TV</h2>
                 <p className="text-muted-foreground text-sm">
-                  面向高频观影场景的流媒体聚合应用，强调连续性与模块化体验。
+                  LoomaxTV 初代版本：天蓝色界面的视频聚合播放应用。
                 </p>
               </div>
             </div>
