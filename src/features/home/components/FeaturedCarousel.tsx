@@ -23,6 +23,7 @@ import {
 import { Skeleton } from '@/shared/components/ui/skeleton'
 import { useIsMobile } from '@/shared/hooks/use-mobile'
 import { useViewingHistoryStore } from '@/shared/store/viewingHistoryStore'
+import { cn } from '@/shared/lib'
 import type { TmdbMediaItem } from '@/shared/types/tmdb'
 import type { ViewingHistoryItem } from '@/shared/types/video'
 
@@ -126,10 +127,10 @@ export function FeaturedCarousel({
   if (loading) {
     return (
       <div>
-        <AspectRatio ratio={getAspectRatio()} className="bg-muted overflow-hidden rounded-lg">
-          <Skeleton className="h-full w-full rounded-lg" />
+        <AspectRatio ratio={getAspectRatio()} className="bg-muted overflow-hidden rounded-3xl">
+          <Skeleton className="h-full w-full rounded-3xl" />
           {/* 骨架屏遮罩层 - 移动端/平板 */}
-          <div className="absolute inset-0 flex min-h-0 flex-col justify-end rounded-lg bg-gradient-to-t from-black/90 via-black/50 via-60% to-transparent px-6 pt-4 pb-6 md:px-8 md:pb-8 lg:hidden">
+          <div className="absolute inset-0 flex min-h-0 flex-col justify-end rounded-3xl bg-gradient-to-t from-black/90 via-black/50 via-60% to-transparent px-6 pt-4 pb-6 md:px-8 md:pb-8 lg:hidden">
             <Skeleton className="mb-3 h-8 w-36 md:mb-4 md:h-10 md:w-48" />
             <Skeleton className="mb-2 h-3 w-2/3 md:h-4" />
             <Skeleton className="mb-3 h-3 w-1/2 md:mb-4 md:h-4" />
@@ -139,7 +140,7 @@ export function FeaturedCarousel({
             </div>
           </div>
           {/* 骨架屏遮罩层 - 桌面端 */}
-          <div className="absolute inset-0 hidden flex-col justify-end rounded-lg bg-gradient-to-r from-black/90 via-black/50 via-40% to-transparent px-16 pt-25 pb-16 lg:flex">
+          <div className="absolute inset-0 hidden flex-col justify-end rounded-3xl bg-gradient-to-r from-black/90 via-black/50 via-40% to-transparent px-16 pt-25 pb-16 lg:flex">
             <Skeleton className="mb-8 h-20 w-80 xl:h-24 xl:w-96" />
             <Skeleton className="mb-2 h-4 w-2/3 max-w-2xl" />
             <Skeleton className="mb-5 h-4 w-1/2 max-w-xl" />
@@ -158,9 +159,9 @@ export function FeaturedCarousel({
   }
 
   return (
-    <div>
+    <div className="group/hero relative">
       <Carousel
-        className="h-fit rounded-lg"
+        className="h-fit overflow-hidden rounded-3xl shadow-[var(--elevation-float)] ring-1 ring-white/40 dark:ring-white/10"
         opts={{
           align: 'center',
           loop: true,
@@ -210,22 +211,43 @@ export function FeaturedCarousel({
             const playNowLabel = continueWatchingPath ? '从头播放' : '立即播放'
 
             return (
-              <CarouselItem key={`${item.mediaType}-${item.id}`} className="h-fit rounded-lg">
+              <CarouselItem key={`${item.mediaType}-${item.id}`} className="h-fit rounded-3xl">
                 <AspectRatio
                   ratio={getAspectRatio()}
-                  className="bg-muted overflow-hidden rounded-lg"
+                  className="bg-muted overflow-hidden rounded-3xl"
                 >
                   {/* 背景图片 */}
                   <img
-                    className="h-full w-full rounded-lg object-cover object-center md:object-top-right"
+                    className="h-full w-full rounded-3xl object-cover object-center md:object-top-right"
                     src={getBackdropUrl(item.backdropPath)}
                     alt={item.title}
                   />
 
+                  {/* 精选标识 */}
+                  <div className="absolute top-4 left-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/25 px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-white/90 uppercase backdrop-blur-md">
+                    <span className="bg-primary size-1.5 rounded-full" />
+                    Featured
+                  </div>
+
                   {/* 遮罩层 - 移动端/平板从下到上渐变 */}
                   <div
-                    className={`absolute inset-0 flex min-h-0 flex-col justify-end rounded-lg bg-gradient-to-t from-black/90 via-black/50 via-60% to-transparent px-6 pt-4 pb-6 transition-opacity duration-500 ease-out md:px-8 md:pb-8 lg:hidden ${isActive ? 'opacity-100' : 'opacity-0'} `}
+                    className={`absolute inset-0 flex min-h-0 flex-col justify-end rounded-3xl bg-gradient-to-t from-black/95 via-black/50 via-60% to-transparent px-6 pt-4 pb-6 transition-opacity duration-500 ease-out md:px-8 md:pb-8 lg:hidden ${isActive ? 'opacity-100' : 'opacity-0'} `}
                   >
+                    {/* 元信息 */}
+                    <div
+                      className={`mb-2.5 flex items-center gap-2 text-[11px] font-medium text-white/85 transition-all delay-75 duration-500 ease-out ${isActive ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}
+                    >
+                      {item.voteAverage > 0 && (
+                        <span className="rounded-full border border-white/20 bg-white/10 px-2 py-0.5 backdrop-blur-md">
+                          ★ {item.voteAverage.toFixed(1)}
+                        </span>
+                      )}
+                      {item.releaseDate && <span>{item.releaseDate.slice(0, 4)}</span>}
+                      <span className="rounded-full border border-white/15 px-2 py-0.5">
+                        {item.mediaType === 'tv' ? '剧集' : '电影'}
+                      </span>
+                    </div>
+
                     {/* Logo图片或标题文字 - 移动端/平板 */}
                     <div
                       className={`mb-3 flex shrink-0 items-end transition-all delay-100 duration-500 ease-out md:mb-4 ${isActive ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'} `}
@@ -256,7 +278,7 @@ export function FeaturedCarousel({
                         <div className="flex items-center gap-2">
                           <Button
                             size="sm"
-                            className="h-7 min-w-0 flex-1 gap-1 rounded-full bg-[#E50914] px-2.5 text-xs font-semibold text-white hover:bg-[#ca0812]"
+                            className="h-7 min-w-0 flex-1 gap-1 rounded-full bg-primary px-2.5 text-xs font-semibold text-primary-foreground shadow-[var(--elevation-glow)] hover:bg-primary/90"
                             onClick={() => navigate(continueWatchingPath || playPath)}
                           >
                             <Play className="size-3.5 fill-current" />
@@ -304,7 +326,7 @@ export function FeaturedCarousel({
                             <Button
                               asChild
                               size="sm"
-                              className="group relative h-8 rounded-full gap-1.5 bg-[#E50914] px-3 font-semibold text-white hover:bg-[#ca0812] md:h-9 md:gap-2 md:px-4 md:text-sm"
+                              className="group relative h-8 rounded-full gap-1.5 bg-primary px-3 font-semibold text-primary-foreground shadow-[var(--elevation-glow)] hover:bg-primary/90 md:h-9 md:gap-2 md:px-4 md:text-sm"
                             >
                               <NavLink to={continueWatchingPath} className="relative inline-flex">
                                 <span className="inline-flex items-center gap-1.5 transition-opacity duration-200 group-hover:opacity-0 md:gap-2">
@@ -352,8 +374,23 @@ export function FeaturedCarousel({
 
                   {/* 遮罩层 - 桌面端Netflix风格从左到右渐变 */}
                   <div
-                    className={`absolute inset-0 hidden flex-col justify-end rounded-lg bg-gradient-to-r from-black/90 via-black/50 via-40% to-transparent px-16 pt-25 pb-16 transition-opacity duration-500 ease-out lg:flex ${isActive ? 'opacity-100' : 'opacity-0'} `}
+                    className={`absolute inset-0 hidden flex-col justify-end rounded-3xl bg-gradient-to-r from-black/95 via-black/50 via-40% to-transparent px-16 pt-25 pb-16 transition-opacity duration-500 ease-out lg:flex ${isActive ? 'opacity-100' : 'opacity-0'} `}
                   >
+                    {/* 元信息 */}
+                    <div
+                      className={`mb-4 flex items-center gap-2.5 text-xs font-medium text-white/85 transition-all delay-75 duration-500 ease-out ${isActive ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}
+                    >
+                      {item.voteAverage > 0 && (
+                        <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 backdrop-blur-md">
+                          ★ {item.voteAverage.toFixed(1)}
+                        </span>
+                      )}
+                      {item.releaseDate && <span>{item.releaseDate.slice(0, 4)}</span>}
+                      <span className="rounded-full border border-white/15 px-2.5 py-1">
+                        {item.mediaType === 'tv' ? '剧集' : '电影'}
+                      </span>
+                    </div>
+
                     {/* Logo图片或标题文字 */}
                     <div
                       className={`mb-8 flex h-35 items-end transition-all delay-100 duration-500 ease-out ${isActive ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'} `}
@@ -386,7 +423,7 @@ export function FeaturedCarousel({
                         <Button
                           asChild
                           size="lg"
-                          className="group relative rounded-full gap-2 bg-[#E50914] font-semibold text-white hover:bg-[#ca0812]"
+                          className="group relative rounded-full gap-2 bg-primary font-semibold text-primary-foreground shadow-[var(--elevation-glow)] hover:bg-primary/90"
                         >
                           <NavLink to={continueWatchingPath} className="relative inline-flex">
                             <span className="inline-flex items-center gap-2 transition-opacity duration-200 group-hover:opacity-0">
@@ -431,6 +468,24 @@ export function FeaturedCarousel({
           })}
         </CarouselContent>
       </Carousel>
+
+      {/* 轮播指示器 */}
+      <div className="mt-3 flex items-center justify-center gap-1.5">
+        {items.slice(0, 8).map((item, index) => (
+          <button
+            key={`${item.mediaType}-${item.id}`}
+            type="button"
+            aria-label={`切换到第 ${index + 1} 张`}
+            onClick={() => api?.scrollTo(index)}
+            className={cn(
+              'h-1.5 rounded-full transition-all duration-300',
+              index === activeIndex
+                ? 'bg-primary w-6 shadow-[0_0_12px_-2px_var(--primary)]'
+                : 'bg-foreground/20 hover:bg-foreground/40 w-1.5',
+            )}
+          />
+        ))}
+      </div>
     </div>
   )
 }

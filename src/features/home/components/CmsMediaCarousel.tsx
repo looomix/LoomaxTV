@@ -36,14 +36,15 @@ function CmsMediaCarouselSkeleton({ title }: { title: string }) {
 
   return (
     <div>
-      <div className="px-1">
-        <h2 className="text-primary text-xl font-semibold">{title}</h2>
+      <div className="mb-3 flex items-center gap-2.5 px-1">
+        <span className="from-primary to-primary/30 h-5 w-1 rounded-full bg-gradient-to-b" />
+        <h2 className="text-foreground text-[17px] font-bold tracking-tight">{title}</h2>
       </div>
-      <div className="flex gap-4 pt-2">
+      <div className="flex gap-4 pt-1">
         {Array.from({ length: skeletonCount }).map((_, index) => (
           <div key={index} className="flex-1">
             <AspectRatio ratio={2 / 3}>
-              <Skeleton className="size-full rounded-lg" />
+              <Skeleton className="size-full rounded-2xl" />
             </AspectRatio>
             <Skeleton className="mt-2 h-4 w-3/4" />
           </div>
@@ -96,10 +97,16 @@ export function CmsMediaCarousel({ title, items, loading = false }: CmsMediaCaro
 
   return (
     <div className="group/carousel">
-      <div className="px-1">
-        <h2 className="text-primary text-xl font-semibold">{title}</h2>
+      <div className="mb-3 flex items-end justify-between px-1">
+        <div className="flex items-center gap-2.5">
+          <span className="from-primary to-primary/30 h-5 w-1 rounded-full bg-gradient-to-b" />
+          <div className="space-y-0.5">
+            <h2 className="text-foreground text-[17px] font-bold tracking-tight">{title}</h2>
+            <p className="text-muted-foreground/70 text-[11px] tabular-nums">共 {items.length} 部</p>
+          </div>
+        </div>
       </div>
-      <div className="pt-2">
+      <div className="pt-1">
         <Carousel opts={{ watchDrag: canDrag, slidesToScroll }} setApi={setCarouselApi}>
           <CarouselContent>
             {items.map(item => (

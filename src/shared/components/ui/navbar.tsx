@@ -5,10 +5,10 @@ type NavbarProps = React.HTMLAttributes<HTMLElement>
 
 function Navbar({ className, children, ...props }: NavbarProps) {
   return (
-    <div className="h-16 w-full px-2 pt-2">
+    <div className="h-16 w-full px-2 pt-2 md:px-3">
       <nav
         className={cn(
-          'border-border bg-sidebar flex h-full items-center justify-between rounded-lg border px-3 shadow-sm backdrop-blur-md',
+          'surface-panel ring-highlight relative flex h-full items-center justify-between gap-3 rounded-2xl px-3 md:px-4',
           className,
         )}
         {...props}

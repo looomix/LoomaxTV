@@ -220,15 +220,15 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
         {/* 桌面端搜索框 */}
         <Popover open={shouldShowDropdown && !isMobileSearchOpen}>
           <PopoverAnchor asChild>
-            <div className="relative hidden w-full sm:flex">
+            <div className="relative mx-auto hidden w-full max-w-xl sm:flex">
               <Search
-                className="text-muted-foreground absolute top-1/2 left-3 -translate-y-1/2"
-                size={18}
+                className="text-muted-foreground/80 absolute top-1/2 left-4 z-10 -translate-y-1/2"
+                size={17}
               />
               <Input
                 ref={desktopInputRef}
-                placeholder="搜索"
-                className="h-9 rounded-full rounded-r-none pr-8 pl-10 overflow-ellipsis focus-visible:ring-1"
+                placeholder="搜索电影、剧集或演员…"
+                className="border-border/70 bg-background/70 h-10 rounded-full pr-20 pl-11 text-sm shadow-xs backdrop-blur-sm transition-shadow overflow-ellipsis placeholder:text-muted-foreground/70 focus-visible:border-primary/40 focus-visible:ring-4 focus-visible:ring-primary/15"
                 value={inputContent}
                 onChange={e => handleInputChange(e.target.value)}
                 onKeyDown={handleKeyDown}
@@ -239,20 +239,20 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
                 <button
                   type="button"
                   onClick={handleClear}
-                  className="text-muted-foreground hover:text-foreground absolute top-1/2 right-[88px] -translate-y-1/2 transition-colors"
+                  className="text-muted-foreground/70 hover:text-foreground absolute top-1/2 right-12 z-10 -translate-y-1/2 rounded-full p-1 transition-colors hover:bg-accent"
                 >
-                  <X size={16} />
+                  <X size={15} />
                 </button>
               )}
               <Button
                 disabled={inputContent.length === 0}
-                className="dark:bg-accent dark:hover:bg-accent h-9 w-20 rounded-full rounded-l-none bg-gray-200 hover:bg-gray-300"
+                className="bg-primary text-primary-foreground hover:bg-primary/90 absolute top-1 right-1 z-10 size-8 rounded-full p-0 shadow-[0_4px_12px_-4px_var(--primary)] transition-transform active:scale-95 disabled:opacity-60"
                 onClick={() => {
                   searchMovie(inputContent)
                   setIsDropdownOpen(false)
                 }}
               >
-                <Search className="text-primary" size={20} />
+                <Search size={15} />
               </Button>
             </div>
           </PopoverAnchor>
@@ -278,13 +278,13 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
             >
               <div className="relative flex w-full">
                 <Search
-                  className="text-muted-foreground absolute top-1/2 left-3 z-10 -translate-y-1/2"
-                  size={18}
+                  className="text-muted-foreground/80 absolute top-1/2 left-4 z-10 -translate-y-1/2"
+                  size={17}
                 />
                 <Input
                   ref={mobileInputRef}
-                  placeholder="搜索"
-                  className="h-9 rounded-full rounded-r-none pr-8 pl-10 overflow-ellipsis focus-visible:ring-1"
+                  placeholder="搜索电影、剧集…"
+                  className="border-border/70 bg-background/80 h-10 rounded-full pr-[4.5rem] pl-11 text-sm shadow-xs backdrop-blur-sm overflow-ellipsis placeholder:text-muted-foreground/70 focus-visible:border-primary/40 focus-visible:ring-4 focus-visible:ring-primary/15"
                   value={inputContent}
                   onChange={e => handleInputChange(e.target.value)}
                   onKeyDown={handleKeyDown}
@@ -295,14 +295,14 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
                   <button
                     type="button"
                     onClick={handleClear}
-                    className="text-muted-foreground hover:text-foreground absolute top-1/2 right-[56px] z-10 -translate-y-1/2 transition-colors"
+                    className="text-muted-foreground/70 hover:text-foreground absolute top-1/2 right-11 z-10 -translate-y-1/2 rounded-full p-1 transition-colors hover:bg-accent"
                   >
-                    <X size={16} />
+                    <X size={15} />
                   </button>
                 )}
                 <MotionButton
                   disabled={inputContent.length === 0}
-                  className="dark:bg-accent dark:hover:bg-accent h-9 w-12 rounded-full rounded-l-none bg-gray-200 hover:bg-gray-300"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 absolute top-1 right-1 z-10 size-8 rounded-full p-0 shadow-[0_4px_12px_-4px_var(--primary)] transition-transform active:scale-95 disabled:opacity-60"
                   onClick={() => {
                     searchMovie(inputContent)
                     setIsDropdownOpen(false)
@@ -311,7 +311,7 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
                 >
                   {isMobileSearchOpen && (
                     <motion.span layoutId="mobile-search-icon">
-                      <Search className="text-primary" size={18} />
+                      <Search className="text-primary-foreground" size={16} />
                     </motion.span>
                   )}
                 </MotionButton>
@@ -339,7 +339,7 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
       >
         {!isMobileSearchOpen && (
           <motion.span layoutId="mobile-search-icon">
-            <Search className="text-primary" size={20} />
+            <Search className="text-muted-foreground" size={20} />
           </motion.span>
         )}
       </MotionButton>

@@ -75,8 +75,8 @@ export default function MainLayout() {
           enableScrollAnimation={system.isScrollChromeAnimationEnabled}
         />
         <SidebarInset className="h-full overflow-hidden">
-          <div className="h-full p-2 md:pl-1">
-            <div className="border-border bg-sidebar relative h-full rounded-lg border py-2 shadow-sm">
+          <div className="h-full p-2 md:pr-3 md:pl-2">
+            <div className="surface-panel ring-highlight relative h-full rounded-2xl py-2">
               <ScrollArea data-main-scroll-area className="h-full rounded-lg px-2">
                 <CustomAnimatedOutlet
                   routeKey={pathname =>

@@ -31,15 +31,16 @@ function ContinueWatchingSkeleton() {
   return (
     <div>
       {/* 标题骨架 */}
-      <div className="px-1">
-        <Skeleton className="h-7 w-28" />
+      <div className="mb-3 flex items-center gap-2.5 px-1">
+        <Skeleton className="h-5 w-1 rounded-full" />
+        <Skeleton className="h-5 w-28" />
       </div>
       {/* 卡片骨架 */}
       <div className="flex gap-4 pt-2">
         {Array.from({ length: skeletonCount }).map((_, index) => (
           <div key={index} className="flex-1">
             <AspectRatio ratio={1.778}>
-              <Skeleton className="size-full rounded-lg" />
+              <Skeleton className="size-full rounded-2xl" />
             </AspectRatio>
             <Skeleton className="mt-1 h-1 w-full" />
           </div>
@@ -110,10 +111,22 @@ export function ContinueWatching() {
   return (
     <div>
       {/* 标题区域 */}
-      <div className="px-1">
-        <NavLink className="group/title inline-flex items-center gap-1" to="/continue-watching">
-          <h2 className="text-primary text-xl font-semibold">继续观看</h2>
-          <ChevronRight className="text-primary/50 group-hover/title:text-primary size-5 transition-transform duration-200 group-hover/title:translate-x-1" />
+      <div className="mb-3 flex items-end justify-between px-1">
+        <div className="flex items-center gap-2.5">
+          <span className="from-primary to-primary/30 h-5 w-1 rounded-full bg-gradient-to-b" />
+          <div className="space-y-0.5">
+            <h2 className="text-foreground text-[17px] font-bold tracking-tight">继续观看</h2>
+            <p className="text-muted-foreground/70 text-[11px] tabular-nums">
+              {filteredHistory.length} 条记录
+            </p>
+          </div>
+        </div>
+        <NavLink
+          className="text-primary hover:text-primary/80 group/title inline-flex items-center gap-0.5 text-xs font-medium transition-colors"
+          to="/continue-watching"
+        >
+          查看全部
+          <ChevronRight className="size-3.5 transition-transform duration-200 group-hover/title:translate-x-0.5" />
         </NavLink>
       </div>
       {/* 滚动区域 */}
@@ -124,7 +137,7 @@ export function ContinueWatching() {
               return (
                 <CarouselItem
                   key={`${item.sourceCode}-${item.vodId}-${item.episodeIndex}`}
-                  className="h-fit basis-1/2 rounded-lg md:basis-1/3 lg:basis-1/5"
+                  className="h-fit basis-1/2 rounded-2xl md:basis-1/3 lg:basis-1/5"
                 >
                   <ViewingHistoryCard item={item} />
                 </CarouselItem>
@@ -136,7 +149,7 @@ export function ContinueWatching() {
             <Button
               variant="outline"
               size="icon"
-              className="absolute top-1/2 -left-5 size-10 -translate-y-1/2 rounded-full md:size-12 dark:bg-zinc-800"
+              className="border-border/70 bg-card/85 text-foreground hover:bg-card absolute top-1/2 -left-5 size-10 -translate-y-1/2 rounded-full border shadow-[var(--elevation-card)] backdrop-blur-md transition-all duration-300 hover:scale-105 md:size-11 dark:bg-card/85"
               onClick={() => carouselApi?.scrollPrev()}
             >
               <ChevronLeft className="size-4 translate-x-1.5 md:size-6 md:translate-x-0.5" />
@@ -146,7 +159,7 @@ export function ContinueWatching() {
             <Button
               variant="outline"
               size="icon"
-              className="absolute top-1/2 -right-5 size-10 -translate-y-1/2 rounded-full md:size-12 dark:bg-zinc-800"
+              className="border-border/70 bg-card/85 text-foreground hover:bg-card absolute top-1/2 -right-5 size-10 -translate-y-1/2 rounded-full border shadow-[var(--elevation-card)] backdrop-blur-md transition-all duration-300 hover:scale-105 md:size-11 dark:bg-card/85"
               onClick={() => carouselApi?.scrollNext()}
             >
               <ChevronRight className="size-4 -translate-x-1.5 md:size-6 md:-translate-x-0.5" />

@@ -42,17 +42,18 @@ function MediaCarouselSkeleton({ title }: { title: string }) {
   return (
     <div>
       {/* 标题 */}
-      <div className="px-1">
-        <h2 className="text-primary text-xl font-semibold">{title}</h2>
+      <div className="mb-3 flex items-center gap-2.5 px-1">
+        <span className="from-primary to-primary/30 h-5 w-1 rounded-full bg-gradient-to-b" />
+        <h2 className="text-foreground text-[17px] font-bold tracking-tight">{title}</h2>
       </div>
       {/* 卡片骨架 */}
-      <div className="flex gap-4 pt-2">
+      <div className="flex gap-4 pt-1">
         {Array.from({ length: skeletonCount }).map((_, index) => (
           <div key={index} className="flex-1">
             <AspectRatio ratio={2 / 3}>
-              <Skeleton className="size-full rounded-lg" />
+              <Skeleton className="size-full rounded-2xl" />
             </AspectRatio>
-            <Skeleton className="mt-2 h-4 w-3/4" />
+            <Skeleton className="mt-2.5 h-3.5 w-3/4 rounded-full" />
           </div>
         ))}
       </div>
@@ -110,18 +111,28 @@ export function MediaCarousel({ title, items, loading = false, linkTo }: MediaCa
   return (
     <div className="group/carousel">
       {/* 标题区域 */}
-      <div className="px-1">
-        {linkTo ? (
-          <NavLink className="group/title inline-flex items-center gap-1" to={linkTo}>
-            <h2 className="text-primary text-xl font-semibold">{title}</h2>
-            <ChevronRight className="text-primary/50 group-hover/title:text-primary size-5 transition-transform duration-200 group-hover/title:translate-x-1" />
+      <div className="mb-3 flex items-end justify-between px-1">
+        <div className="flex items-center gap-2.5">
+          <span className="from-primary to-primary/30 h-5 w-1 rounded-full bg-gradient-to-b" />
+          <div className="space-y-0.5">
+            <h2 className="text-foreground text-[17px] font-bold tracking-tight">{title}</h2>
+            <p className="text-muted-foreground/70 text-[11px] tabular-nums">
+              共 {items.length} 部
+            </p>
+          </div>
+        </div>
+        {linkTo && (
+          <NavLink
+            className="text-primary hover:text-primary/80 group/title inline-flex items-center gap-0.5 text-xs font-medium transition-colors"
+            to={linkTo}
+          >
+            查看全部
+            <ChevronRight className="size-3.5 transition-transform duration-200 group-hover/title:translate-x-0.5" />
           </NavLink>
-        ) : (
-          <h2 className="text-primary text-xl font-semibold">{title}</h2>
         )}
       </div>
       {/* 滚动区域 */}
-      <div className="pt-2">
+      <div className="pt-1">
         <Carousel opts={{ watchDrag: canDrag, slidesToScroll }} setApi={setCarouselApi}>
           <CarouselContent>
             {items.map(item => (
@@ -141,7 +152,7 @@ export function MediaCarousel({ title, items, loading = false, linkTo }: MediaCa
             <Button
               variant="outline"
               size="icon"
-              className="absolute top-1/2 -left-5 size-10 -translate-y-1/2 rounded-full transition-opacity duration-300 md:size-12 lg:opacity-0 lg:group-hover/carousel:opacity-100 dark:bg-zinc-800"
+              className="border-border/70 bg-card/85 text-foreground hover:bg-card absolute top-1/2 -left-5 size-10 -translate-y-1/2 rounded-full border shadow-[var(--elevation-card)] backdrop-blur-md transition-all duration-300 hover:scale-105 md:size-11 lg:opacity-0 lg:group-hover/carousel:opacity-100 dark:bg-card/85"
               onClick={() => carouselApi?.scrollPrev()}
             >
               <ChevronLeft className="size-4 translate-x-1.5 md:size-6 md:translate-x-0.5" />
@@ -151,7 +162,7 @@ export function MediaCarousel({ title, items, loading = false, linkTo }: MediaCa
             <Button
               variant="outline"
               size="icon"
-              className="absolute top-1/2 -right-5 size-10 -translate-y-1/2 rounded-full transition-opacity duration-300 md:size-12 lg:opacity-0 lg:group-hover/carousel:opacity-100 dark:bg-zinc-800"
+              className="border-border/70 bg-card/85 text-foreground hover:bg-card absolute top-1/2 -right-5 size-10 -translate-y-1/2 rounded-full border shadow-[var(--elevation-card)] backdrop-blur-md transition-all duration-300 hover:scale-105 md:size-11 lg:opacity-0 lg:group-hover/carousel:opacity-100 dark:bg-card/85"
               onClick={() => carouselApi?.scrollNext()}
             >
               <ChevronRight className="size-4 -translate-x-1.5 md:size-6 md:-translate-x-0.5" />

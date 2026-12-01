@@ -61,14 +61,20 @@ export default function Navigation({ hidden = false, enableScrollAnimation = fal
                 : '',
             )}
           >
-            <SidebarTrigger />
-            <NavLink to="/" className="flex items-center">
-              <div className="flex items-end">
-                <div>
-                  <LoomaxLogo />
-                </div>
-                <p className="text-accent-foreground text-lg font-bold">LOOMAX TV</p>
-              </div>
+            <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
+            <NavLink to="/" className="group flex items-center gap-2.5">
+              <span className="relative inline-flex shrink-0">
+                <span className="bg-primary/35 absolute inset-0 rounded-[13px] opacity-70 blur-md transition-opacity duration-300 group-hover:opacity-100" />
+                <LoomaxLogo size={34} className="relative drop-shadow-sm" />
+              </span>
+              <span className="flex flex-col leading-none">
+                <span className="text-foreground text-[17px] font-extrabold tracking-tight">
+                  Loomax<span className="text-aurora">TV</span>
+                </span>
+                <span className="text-muted-foreground/80 mt-1 text-[9px] font-medium tracking-[0.32em] uppercase">
+                  Streaming
+                </span>
+              </span>
             </NavLink>
           </NavbarBrand>
 
@@ -85,7 +91,7 @@ export default function Navigation({ hidden = false, enableScrollAnimation = fal
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
                   transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                  className="flex flex-auto items-center"
+                  className="flex w-full flex-auto items-center justify-center px-1 sm:px-4"
                 >
                   <SearchBox onMobileSearchChange={setIsMobileSearchOpen} />
                 </motion.div>
@@ -94,7 +100,7 @@ export default function Navigation({ hidden = false, enableScrollAnimation = fal
 
             <div
               className={cn(
-                'flex flex-1 justify-end gap-2 sm:gap-0',
+                'flex flex-1 items-center justify-end gap-2',
                 enableScrollAnimation
                   ? 'transition-[opacity,transform] duration-220 ease-out'
                   : 'transition-none',
@@ -103,11 +109,16 @@ export default function Navigation({ hidden = false, enableScrollAnimation = fal
                   : '',
               )}
             >
+              <span className="bg-border/70 hidden h-6 w-px sm:block" />
               <ThemeToggle>
-                <Button size="icon" variant="ghost" className="size-7">
-                  {mode === 'dark' && <Moon />}
-                  {mode === 'light' && <Sun />}
-                  {mode === 'system' && <Laptop />}
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="border-border/60 bg-background/50 text-muted-foreground hover:bg-accent hover:text-foreground size-8 rounded-full border shadow-xs transition-colors"
+                >
+                  {mode === 'dark' && <Moon className="size-4" />}
+                  {mode === 'light' && <Sun className="size-4" />}
+                  {mode === 'system' && <Laptop className="size-4" />}
                 </Button>
               </ThemeToggle>
             </div>

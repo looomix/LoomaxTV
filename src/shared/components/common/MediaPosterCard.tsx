@@ -48,65 +48,68 @@ export function MediaPosterCard({
     color: `rgb(${labelColor.text})`,
   }
   return (
-    <NavLink to={to}>
-      <div className="group cursor-pointer">
-        {/* 海报卡片 */}
-        <div className="relative overflow-hidden rounded-lg">
-          <AspectRatio ratio={aspectRatio}>
-            {posterUrl ? (
-              <img
-                className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-110"
-                src={posterUrl}
-                alt={title}
-                loading="lazy"
-              />
-            ) : (
-              <div className="bg-muted flex h-full w-full items-center justify-center">
-                <span className="text-muted-foreground text-sm">No Image</span>
-              </div>
-            )}
-            
-            {/* 上下遮罩 - 增强文字可读性 */}
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/60 to-transparent transition-opacity duration-300 group-hover:opacity-0" />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/60 to-transparent transition-opacity duration-300 group-hover:opacity-0" />
+    <NavLink to={to} className="group block rounded-2xl focus-visible:outline-none">
+      {/* 海报卡片 */}
+      <div className="bg-muted relative overflow-hidden rounded-2xl border border-white/60 shadow-[var(--elevation-card)] ring-1 ring-black/[0.03] transition-all duration-300 ease-out group-hover:-translate-y-1.5 group-hover:shadow-[var(--elevation-float)] dark:border-white/10 dark:ring-white/[0.04]">
+        <AspectRatio ratio={aspectRatio}>
+          {posterUrl ? (
+            <img
+              className="h-full w-full object-cover transition-transform duration-[600ms] ease-out group-hover:scale-[1.06]"
+              src={posterUrl}
+              alt={title}
+              loading="lazy"
+            />
+          ) : (
+            <div className="bg-muted flex h-full w-full items-center justify-center">
+              <span className="text-muted-foreground text-sm">No Image</span>
+            </div>
+          )}
 
-            {/* 信息徽标 */}
-            {year && (
-              <div className="absolute left-1 top-1 rounded px-1.5 py-0.5 text-[10px] items-center font-medium text-white/90 transition-opacity duration-300 group-hover:opacity-0">
-                {year}
-              </div>
-            )}
+          {/* 统一暗角，保证徽标可读 */}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-black/15" />
 
-            {topRightLabel && (
-              <div
-                className="absolute right-0 top-0 rounded-bl-md rounded-tr-lg px-2 py-0.5 text-[10px] font-medium shadow-sm transition-opacity duration-300 group-hover:opacity-0"
-                style={labelStyle}
-              >
-                {topRightLabel}
-              </div>
-            )}
+          {/* 年份 */}
+          {year && (
+            <div className="absolute top-2 left-2 rounded-full border border-white/15 bg-black/35 px-2 py-0.5 text-[10px] font-medium text-white/90 backdrop-blur-md">
+              {year}
+            </div>
+          )}
 
-            {rating !== undefined && rating > 0 && (
-              <div className="absolute bottom-1 right-1 flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-bold text-yellow-400 transition-opacity duration-300 group-hover:opacity-0">
-                <span>★</span>
-                <span>{rating.toFixed(1)}</span>
-              </div>
-            )}
-          </AspectRatio>
-          {/* Hover 全卡片遮罩 + 播放按钮 */}
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-            <div className="flex size-12 items-center justify-center rounded-full bg-white/90 text-black shadow-lg">
-              <Play className="size-6 fill-current" />
+          {/* 右上角标签 */}
+          {topRightLabel && (
+            <div
+              className="absolute top-2 right-2 rounded-full px-2 py-0.5 text-[10px] font-semibold shadow-sm backdrop-blur-md"
+              style={labelStyle}
+            >
+              {topRightLabel}
+            </div>
+          )}
+
+          {/* 评分 */}
+          {rating !== undefined && rating > 0 && (
+            <div className="absolute right-2 bottom-2 flex items-center gap-1 rounded-full border border-white/15 bg-black/45 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
+              <span className="text-amber-300">★</span>
+              <span>{rating.toFixed(1)}</span>
+            </div>
+          )}
+
+          {/* Hover 播放按钮 */}
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/25 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+            <div className="flex size-12 scale-90 items-center justify-center rounded-full bg-white/95 text-black shadow-[0_12px_30px_-8px_rgba(0,0,0,0.6)] transition-transform duration-300 group-hover:scale-100">
+              <Play className="ml-0.5 size-5 fill-current" />
             </div>
           </div>
-        </div>
-        {/* 标题 - 卡片下方 */}
-        {showTitle && (
-          <div className="mt-2 px-0.5">
-            <p className="text-primary line-clamp-1 text-sm font-medium">{title}</p>
-          </div>
-        )}
+        </AspectRatio>
       </div>
+
+      {/* 标题 */}
+      {showTitle && (
+        <div className="mt-2.5 px-0.5">
+          <p className="text-foreground line-clamp-1 text-[13px] font-semibold tracking-tight transition-colors duration-200 group-hover:text-primary">
+            {title}
+          </p>
+        </div>
+      )}
     </NavLink>
   )
 }

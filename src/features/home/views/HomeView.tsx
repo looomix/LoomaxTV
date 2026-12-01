@@ -15,6 +15,36 @@ import { ContinueWatching } from '../components/ContinueWatching'
 import { MediaCarousel } from '../components/MediaCarousel'
 import { CmsHomeContent } from '../components/CmsHomeContent'
 import { useMemo } from 'react'
+import { Sparkles } from 'lucide-react'
+
+function getGreeting() {
+  const hour = new Date().getHours()
+  if (hour < 6) return '夜深了'
+  if (hour < 12) return '早上好'
+  if (hour < 18) return '下午好'
+  return '晚上好'
+}
+
+function HomeGreeting() {
+  return (
+    <section className="flex flex-col gap-4 px-1 pt-1 sm:flex-row sm:items-end sm:justify-between">
+      <div className="space-y-2">
+        <span className="border-primary/15 bg-primary/10 text-primary inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold tracking-[0.18em] uppercase">
+          <Sparkles className="size-3" />
+          LoomaxTV Daily
+        </span>
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-[28px]">
+          {getGreeting()}，<span className="text-aurora">想看点什么？</span>
+        </h1>
+        <p className="text-muted-foreground text-sm">精选高分影视与热播剧集，每天为你更新。</p>
+      </div>
+      <div className="text-muted-foreground/60 hidden items-center gap-2 text-[11px] sm:flex">
+        <span className="size-1.5 animate-pulse rounded-full bg-emerald-500" />
+        片单已更新
+      </div>
+    </section>
+  )
+}
 
 /**
  * TmdbHomeContent - TMDB 模式首页内容
@@ -104,9 +134,10 @@ function TmdbHomeContent() {
 export default function HomeView() {
   const tmdbEnabled = useTmdbEnabled()
 
-  if (!tmdbEnabled) {
-    return <CmsHomeContent />
-  }
-
-  return <TmdbHomeContent />
+  return (
+    <div className="flex flex-col gap-7 pb-3">
+      <HomeGreeting />
+      {tmdbEnabled ? <TmdbHomeContent /> : <CmsHomeContent />}
+    </div>
+  )
 }

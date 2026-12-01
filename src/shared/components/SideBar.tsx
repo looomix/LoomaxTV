@@ -96,47 +96,60 @@ export default function SideBar({
       variant="floating"
       collapsible={collapsibleMode}
     >
-      <SidebarHeader className="sm:hidden">
-        <NavLink to="/" className="flex items-center" onClick={handleNavLinkClick}>
-          <div className="flex items-end">
-            <div>
-              <LoomaxLogo />
-            </div>
-            <p className="text-accent-foreground text-lg font-bold">LOOMAX TV</p>
-          </div>
+      <SidebarHeader className="px-3 py-3 sm:hidden">
+        <NavLink to="/" className="flex items-center gap-2.5 px-1" onClick={handleNavLinkClick}>
+          <LoomaxLogo size={30} />
+          <span className="text-[15px] font-extrabold tracking-tight">
+            Loomax<span className="text-aurora">TV</span>
+          </span>
         </NavLink>
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="gap-1">
         <SidebarGroup>
-          <SidebarGroupLabel>主菜单</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-muted-foreground/70 px-3 text-[10px] font-semibold tracking-[0.22em] uppercase">
+            主菜单
+          </SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu className="gap-2">
-              {items.content.map(item => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild>
-                    <NavLink
-                      to={item.url}
-                      onClick={handleNavLinkClick}
-                      className="group data-[mactive=true]:text-sidebar-primary-foreground relative h-10 overflow-visible"
-                      data-mactive={location.pathname === item.url}
-                    >
-                      {location.pathname === item.url && (
-                        <motion.div
-                          layoutId="sidebar-selected-item"
-                          className="bg-sidebar-primary absolute top-0 left-0 h-full w-full rounded-md"
-                          transition={{
-                            type: 'spring',
-                            stiffness: 300,
-                            damping: 30,
-                          }}
+            <SidebarMenu className="gap-1.5">
+              {items.content.map(item => {
+                const isActive = location.pathname === item.url
+                return (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton asChild>
+                      <NavLink
+                        to={item.url}
+                        onClick={handleNavLinkClick}
+                        className={cn(
+                          'group relative overflow-visible',
+                          isActive && 'text-sidebar-primary-foreground',
+                        )}
+                        data-mactive={isActive}
+                      >
+                        {isActive && (
+                          <motion.span
+                            layoutId="sidebar-selected-item"
+                            className="from-sidebar-primary to-primary/85 absolute inset-0 rounded-xl bg-gradient-to-r shadow-[var(--elevation-glow)]"
+                            transition={{
+                              type: 'spring',
+                              stiffness: 320,
+                              damping: 32,
+                            }}
+                          >
+                            <span className="absolute inset-0 rounded-xl bg-gradient-to-b from-white/25 to-transparent" />
+                          </motion.span>
+                        )}
+                        <item.icon
+                          className={cn(
+                            'z-1 size-[18px] transition-transform duration-200 group-hover:scale-110',
+                            !isActive && 'text-muted-foreground group-hover:text-sidebar-accent-foreground',
+                          )}
                         />
-                      )}
-                      <item.icon className="z-1" />
-                      <span className="z-1">{item.title}</span>
-                    </NavLink>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+                        <span className="z-1">{item.title}</span>
+                      </NavLink>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
@@ -150,7 +163,9 @@ export default function SideBar({
                   <item.icon />
                   <span className="flex w-full items-center justify-between">
                     <span>{item.title}</span>
-                    <span className="text-muted-foreground text-xs">v{currentVersion}</span>
+                    <span className="border-border/60 bg-muted/60 text-muted-foreground rounded-full border px-1.5 py-0.5 text-[10px] font-medium tracking-wide">
+                      v{currentVersion}
+                    </span>
                   </span>
                 </NavLink>
               </SidebarMenuButton>

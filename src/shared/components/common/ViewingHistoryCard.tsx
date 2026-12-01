@@ -77,8 +77,8 @@ export function ViewingHistoryCard({
     <div
       className={cn(
         selectionMode
-          ? 'relative cursor-pointer overflow-hidden rounded-lg'
-          : 'group relative cursor-pointer overflow-hidden rounded-lg',
+          ? 'relative cursor-pointer overflow-hidden rounded-2xl border border-white/60 shadow-[var(--elevation-card)] transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-[var(--elevation-float)] dark:border-white/10'
+          : 'group relative cursor-pointer overflow-hidden rounded-2xl border border-white/60 shadow-[var(--elevation-card)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--elevation-float)] dark:border-white/10',
         selected && 'ring-primary ring-offset-background ring-2 ring-offset-2',
       )}
     >
@@ -103,7 +103,7 @@ export function ViewingHistoryCard({
 
       <AspectRatio ratio={1.778}>
         <img
-          className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-110"
+          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
           src={item.imageUrl}
           alt={item.title}
         />
@@ -118,12 +118,12 @@ export function ViewingHistoryCard({
       </AspectRatio>
 
       <Progress
-        className="h-1 transition-opacity duration-300 group-hover:opacity-0 [&>*]:bg-red-600 dark:[&>*]:bg-red-800"
+        className="h-1 [&>*]:bg-primary"
         value={progressValue}
       />
 
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-        <div className="flex size-12 items-center justify-center rounded-full bg-white/90 text-black shadow-lg">
+        <div className="flex size-11 items-center justify-center rounded-full bg-white/95 text-black shadow-[0_12px_30px_-8px_rgba(0,0,0,0.6)]">
           <Play className="size-6 fill-current" />
         </div>
       </div>
