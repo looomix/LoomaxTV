@@ -424,7 +424,22 @@ export function usePlaylistMatches({
           cmsClient.on('search:complete', onComplete),
         ]
 
-        await cmsClient.aggregatedSearch(keyword, enabledSources, 1, controller.signal)
+        const searchResults = await cmsClient.aggregatedSearch(
+          keyword,
+          enabledSources,
+          1,
+          controller.signal,
+        )
+
+        // 事件流可能已订阅完成，这里把返回值也合并进去，避免依赖事件收集导致结果丢失
+        if (sessionRef.current?.token === sessionToken) {
+          searchResults.forEach(item => {
+            const key = `${item.source_code || 'unknown'}::${item.vod_id}`
+            if (!uniqueMapRef.current.has(key)) {
+              uniqueMapRef.current.set(key, item)
+            }
+          })
+        }
 
         const items = Array.from(uniqueMapRef.current.values())
         const { candidates, movieSourceMatches, seasonSourceMatches } = buildPlaylistMatches({
@@ -483,7 +498,8 @@ export function usePlaylistMatches({
           seasonSourceMatches: [],
         }))
       } finally {
-        clearSubscriptions()
+        // 只清理本次搜索的订阅；新搜索已经覆盖 unsubRef 时不能误删它的订阅
+        if (sessionRef.current?.token === sessionToken) clearSubscriptions()
       }
     },
     [

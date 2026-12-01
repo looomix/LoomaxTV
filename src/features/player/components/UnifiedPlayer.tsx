@@ -30,7 +30,7 @@ import type { ViewingHistoryItem } from '@/shared/types'
 import type { VideoItem } from '@/shared/types/video'
 import { useTmdbRecommendations } from '@/shared/hooks/useTmdb'
 import { toast } from 'sonner'
-import _ from 'lodash'
+import throttle from 'lodash/throttle'
 import {
   PlayerEpisodePanel,
   PlayerErrorState,
@@ -173,6 +173,7 @@ export default function UnifiedPlayer() {
   const playbackRef = useRef(playback)
   const detailRef = useRef<DetailResult | null>(null)
   const pendingSeekRef = useRef<number | null>(null)
+  const pendingSeekAtRef = useRef(0)
   const detailRequestSeqRef = useRef(0)
   const loadedDetailKeyRef = useRef('')
   const tmdbSelectionLockRef = useRef<TmdbSelectionLock | null>(null)
@@ -704,10 +705,6 @@ export default function UnifiedPlayer() {
   useEffect(() => {
     if (!detail?.episodes || !detail.episodes[selectedEpisode] || !containerRef.current) return
 
-    if (playerRef.current && playerRef.current.destroy) {
-      playerRef.current.destroy(false)
-    }
-
     const isMobileDevice = isTouchDevice()
 
     const nextEpisode = () => {
@@ -719,6 +716,8 @@ export default function UnifiedPlayer() {
         showPlayerNotice(`即将播放下一集: ${episodes[nextIndex]}`)
       }
     }
+
+    let hlsDestroyHandler: (() => void) | undefined
 
     const art = new Artplayer({
       container: containerRef.current,
@@ -771,7 +770,9 @@ export default function UnifiedPlayer() {
                 hls.loadSource(url)
                 hls.attachMedia(video)
                 artWithHls.hls = hls
-                art.on('destroy', () => hls.destroy())
+                if (hlsDestroyHandler) art.off('destroy', hlsDestroyHandler)
+                hlsDestroyHandler = () => hls.destroy()
+                art.on('destroy', hlsDestroyHandler)
               } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
                 video.src = url
               } else {
@@ -806,9 +807,7 @@ export default function UnifiedPlayer() {
 
       const fullscreenControl = art.controls['fullscreen'] as HTMLElement | undefined
       const fullscreenWebControl = art.controls['fullscreenWeb'] as HTMLElement | undefined
-      const preferredFullscreenControl = isMobileNow
-        ? (fullscreenControl ?? fullscreenWebControl)
-        : (fullscreenControl ?? fullscreenWebControl)
+      const preferredFullscreenControl = fullscreenControl ?? fullscreenWebControl
       const rightControls = Array.from(
         art.template.$controlsRight.querySelectorAll<HTMLElement>('.art-control'),
       )
@@ -829,7 +828,7 @@ export default function UnifiedPlayer() {
       syncFullscreenMiniProgressBar()
     }
 
-    const handleControlViewportChange = _.throttle(() => {
+    const handleControlViewportChange = throttle(() => {
       syncMobileControlBar()
     }, 120)
 
@@ -874,9 +873,14 @@ export default function UnifiedPlayer() {
         )
       }
 
-      if (pendingSeekRef.current && pendingSeekRef.current > 0) {
-        art.seek = pendingSeekRef.current
-        pendingSeekRef.current = null
+      const pendingSeek = pendingSeekRef.current
+      const isPendingSeekFresh =
+        pendingSeek !== null && pendingSeek > 0 && Date.now() - pendingSeekAtRef.current < 15_000
+      pendingSeekRef.current = null
+      pendingSeekAtRef.current = 0
+
+      if (isPendingSeekFresh) {
+        art.seek = pendingSeek as number
         showPlayerNotice('已继承上一个源的播放进度')
       } else if (existingHistory && existingHistory.playbackPosition > 0) {
         art.seek = existingHistory.playbackPosition
@@ -884,20 +888,23 @@ export default function UnifiedPlayer() {
       }
     })
 
-    const addHistorySnapshot = () => {
-      if (!resolvedSourceCode || !resolvedVodId || !detail.videoInfo) return
+    const buildHistoryPayload = (
+      playbackPosition: number,
+      duration: number,
+    ): ViewingHistoryItem => {
+      const videoInfo = detail.videoInfo!
       const historyImageUrl =
         (canUseTmdbHistory
           ? getBackdropUrl(tmdbPlayback.tmdbDetail?.backdropPath || null, 'w1280')
           : '') ||
-        detail.videoInfo.cover ||
+        videoInfo.cover ||
         ''
-      addViewingHistory({
+      return {
         recordType: canUseTmdbHistory ? 'tmdb' : 'cms',
-        title: detail.videoInfo.title || '未知视频',
+        title: videoInfo.title || '未知视频',
         imageUrl: historyImageUrl,
         sourceCode: resolvedSourceCode,
-        sourceName: detail.videoInfo.source_name || '',
+        sourceName: videoInfo.source_name || '',
         vodId: resolvedVodId,
         tmdbMediaType: canUseTmdbHistory ? tmdbMediaType || undefined : undefined,
         tmdbId: canUseTmdbHistory ? parsedTmdbId : undefined,
@@ -905,58 +912,37 @@ export default function UnifiedPlayer() {
           canUseTmdbHistory && tmdbMediaType === 'tv' ? tmdbSeasonNumberForHistory : undefined,
         episodeIndex: selectedEpisode,
         episodeName: episodes[selectedEpisode],
-        playbackPosition: art.currentTime || 0,
-        duration: art.duration || 0,
+        playbackPosition,
+        duration,
         timestamp: Date.now(),
-      })
+      }
+    }
+
+    const addHistorySnapshot = () => {
+      if (!resolvedSourceCode || !resolvedVodId || !detail.videoInfo) return
+      addViewingHistory(buildHistoryPayload(art.currentTime || 0, art.duration || 0))
+    }
+
+    const handleEnded = () => {
+      addHistorySnapshot()
+      nextEpisode()
     }
 
     art.on('video:play', addHistorySnapshot)
     art.on('video:pause', addHistorySnapshot)
-    art.on('video:ended', () => {
-      addHistorySnapshot()
-      nextEpisode()
-    })
+    art.on('video:ended', handleEnded)
     art.on('video:error', addHistorySnapshot)
 
-    let lastTimeUpdate = 0
     const TIME_UPDATE_INTERVAL = 3000
-
     const timeUpdateHandler = () => {
       if (!resolvedSourceCode || !resolvedVodId || !detail.videoInfo) return
       const currentTime = art.currentTime || 0
       const duration = art.duration || 0
-      const timeSinceLastUpdate = Date.now() - lastTimeUpdate
-
-      if (timeSinceLastUpdate >= TIME_UPDATE_INTERVAL && currentTime > 0 && duration > 0) {
-        lastTimeUpdate = Date.now()
-        const historyImageUrl =
-          (canUseTmdbHistory
-            ? getBackdropUrl(tmdbPlayback.tmdbDetail?.backdropPath || null, 'w1280')
-            : '') ||
-          detail.videoInfo.cover ||
-          ''
-        addViewingHistory({
-          recordType: canUseTmdbHistory ? 'tmdb' : 'cms',
-          title: detail.videoInfo.title || '未知视频',
-          imageUrl: historyImageUrl,
-          sourceCode: resolvedSourceCode,
-          sourceName: detail.videoInfo.source_name || '',
-          vodId: resolvedVodId,
-          tmdbMediaType: canUseTmdbHistory ? tmdbMediaType || undefined : undefined,
-          tmdbId: canUseTmdbHistory ? parsedTmdbId : undefined,
-          tmdbSeasonNumber:
-            canUseTmdbHistory && tmdbMediaType === 'tv' ? tmdbSeasonNumberForHistory : undefined,
-          episodeIndex: selectedEpisode,
-          episodeName: episodes[selectedEpisode],
-          playbackPosition: currentTime,
-          duration,
-          timestamp: Date.now(),
-        })
-      }
+      if (currentTime <= 0 || duration <= 0) return
+      addViewingHistory(buildHistoryPayload(currentTime, duration))
     }
 
-    const throttledTimeUpdate = _.throttle(timeUpdateHandler, TIME_UPDATE_INTERVAL)
+    const throttledTimeUpdate = throttle(timeUpdateHandler, TIME_UPDATE_INTERVAL)
     art.on('video:timeupdate', throttledTimeUpdate)
 
     // 手动实现 autoMini：Artplayer 内置 autoMini 监听 window.scroll，
@@ -994,12 +980,12 @@ export default function UnifiedPlayer() {
           miniEl.style.top = `${rect.top}px`
           miniEl.style.left = `${rect.left}px`
         }
-        const handleViewportChange = _.throttle(() => {
+        const handleViewportChange = throttle(() => {
           if (!isMini) return
           requestAnimationFrame(applyMiniPosition)
         }, 120)
 
-        const checkVisibility = _.throttle(() => {
+        const checkVisibility = throttle(() => {
           if (!playerRef.current) return
 
           const scrollRect = scrollViewport.getBoundingClientRect()
@@ -1049,6 +1035,15 @@ export default function UnifiedPlayer() {
       window.removeEventListener('orientationchange', handleControlViewportChange)
       art.off('fullscreen', syncMobileControlBar)
       art.off('fullscreenWeb', syncMobileControlBar)
+      art.off('video:play', addHistorySnapshot)
+      art.off('video:pause', addHistorySnapshot)
+      art.off('video:ended', handleEnded)
+      art.off('video:error', addHistorySnapshot)
+      art.off('video:timeupdate', throttledTimeUpdate)
+      if (hlsDestroyHandler) {
+        art.off('destroy', hlsDestroyHandler)
+        hlsDestroyHandler()
+      }
       if (playerRef.current && playerRef.current.destroy) {
         addHistorySnapshot()
         setActiveArt(current => (current === art ? null : current))
@@ -1088,7 +1083,9 @@ export default function UnifiedPlayer() {
       const nextOption = tmdbPlayback.sourceOptions.find(option => option.sourceCode === sourceCode)
       if (!nextOption || !nextOption.bestVodId) return
 
-      pendingSeekRef.current = playerRef.current?.currentTime || null
+      const currentTime = playerRef.current?.currentTime ?? 0
+      pendingSeekRef.current = currentTime > 0 ? currentTime : null
+      pendingSeekAtRef.current = Date.now()
 
       const nextPath = buildTmdbPlayPath(tmdbMediaType, parsedTmdbId, {
         sourceCode: nextOption.sourceCode,

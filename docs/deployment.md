@@ -76,10 +76,10 @@ docker run -d --name loomax-tv -p 3000:80 \
   archiewang0307/loomax-tv:latest
 
 # GitHub Container Registry
-docker pull ghcr.io/loomax/loomax-tv:latest
+docker pull ghcr.io/looomix/loomax-tv:latest
 docker run -d --name loomax-tv -p 3000:80 \
   --env-file .env \
-  ghcr.io/loomax/loomax-tv:latest
+  ghcr.io/looomix/loomax-tv:latest
 
 # 访问 http://localhost:3000
 ```
@@ -99,7 +99,7 @@ docker run -d --name loomax-tv -p 3000:80 \
 ```yaml
 services:
   loomax-tv:
-    image: ghcr.io/loomax/loomax-tv:latest
+    image: ghcr.io/looomix/loomax-tv:latest
     container_name: loomax-tv
     restart: unless-stopped
     ports:
@@ -293,7 +293,7 @@ docker rm <container_id>
 
 # 拉取最新镜像（选择其一）
 docker pull archiewang0307/loomax-tv:latest
-docker pull ghcr.io/loomax/loomax-tv:latest
+docker pull ghcr.io/looomix/loomax-tv:latest
 
 # 运行新容器
 docker run -d --name loomax-tv -p 3000:80 --env-file .env archiewang0307/loomax-tv:latest
@@ -311,16 +311,7 @@ pnpm dev
 
 保持 Fork 仓库与上游同步：
 
-#### 方式一：GitHub Action 自动同步（已内置）
-
-项目内置了自动同步工作流（`.github/workflows/sync.yml`）：
-
-- **触发时间**：每日 UTC 02:00 自动运行
-- **手动触发**：进入 Fork 仓库的 Actions → 选择 "Sync Upstream" → Run workflow
-- **同步策略**：若 `main` 分支无独立提交，则强制同步；否则跳过
-- **注意事项**：自定义修改建议放在独立分支，避免在 `main` 分支直接修改
-
-#### 方式二：GitHub 原生同步
+使用 GitHub 原生同步：
 
 1. 进入你的 Fork 仓库主页
 2. 点击 "Sync fork" 按钮

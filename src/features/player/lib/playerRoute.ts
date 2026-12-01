@@ -66,8 +66,16 @@ export function validatePlayerRoute(params: PlayerRouteValidationParams): Player
       }
     }
 
-    const parsedTmdbId = Number.parseInt(tmdbIdText, 10)
-    if (!Number.isInteger(parsedTmdbId) || parsedTmdbId <= 0) {
+    // 严格校验纯数字，避免 "1abc" 这类输入被 parseInt 误判为合法 ID
+    if (!/^\d+$/.test(tmdbIdText)) {
+      return {
+        isValid: false,
+        mode: 'invalid',
+        message: INVALID_PLAYER_ROUTE_MESSAGE,
+      }
+    }
+    const parsedTmdbId = Number(tmdbIdText)
+    if (!Number.isSafeInteger(parsedTmdbId) || parsedTmdbId <= 0) {
       return {
         isValid: false,
         mode: 'invalid',

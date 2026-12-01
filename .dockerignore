@@ -6,6 +6,9 @@ docker-compose*.yml
 # 构建产物
 dist/
 build/
+cf-dist*/
+.wrangler/
+wrangler.toml
 
 # 依赖
 node_modules/

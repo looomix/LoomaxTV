@@ -102,13 +102,17 @@ function loadSnapshot(): Promise<Record<string, string>> {
 async function writeNow(key: string, value: string | null): Promise<void> {
   try {
     if (value === null) {
-      await fetch(`${STORAGE_ENDPOINT}?key=${encodeURIComponent(key)}`, { method: 'DELETE' })
+      await fetch(`${STORAGE_ENDPOINT}?key=${encodeURIComponent(key)}`, {
+        method: 'DELETE',
+        keepalive: true,
+      })
       return
     }
     await fetch(STORAGE_ENDPOINT, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ key, value }),
+      keepalive: true,
     })
   } catch {
     // 网络失败时保留本地副本，下次写入会重新同步

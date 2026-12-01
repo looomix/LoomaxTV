@@ -206,30 +206,3 @@ export const useFavorites = () => {
  * 简化版 Hook - 仅获取收藏状态和切换方法
  * 适用于组件中简单的收藏按钮
  */
-export const useFavoriteToggle = () => {
-  const isTmdbFavorited = useFavoritesStore(state => state.isTmdbFavorited)
-  const isCmsFavorited = useFavoritesStore(state => state.isCmsFavorited)
-  const toggleTmdbFavorite = useFavoritesStore(state => state.toggleTmdbFavorite)
-  const toggleCmsFavorite = useFavoritesStore(state => state.toggleCmsFavorite)
-
-  const isFavorited = (item: TmdbMediaItem | VideoItem): boolean => {
-    if ('mediaType' in item) {
-      return isTmdbFavorited(item.id, item.mediaType)
-    } else {
-      return isCmsFavorited(item.vod_id, item.source_code || '')
-    }
-  }
-
-  const toggleFavorite = (item: TmdbMediaItem | VideoItem): void => {
-    if ('mediaType' in item) {
-      toggleTmdbFavorite(item)
-    } else {
-      toggleCmsFavorite(item)
-    }
-  }
-
-  return {
-    isFavorited,
-    toggleFavorite,
-  }
-}

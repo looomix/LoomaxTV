@@ -60,40 +60,21 @@ export function PlayerEpisodePanel({
 
   return (
     <section className={cn(sectionClassName, className)}>
-      {!hideHeader && (
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <div
+        className={cn(
+          'flex items-center gap-2',
+          !hideHeader && 'flex-wrap items-center justify-between gap-2',
+        )}
+      >
+        {!hideHeader && (
           <div className="flex items-center gap-2">
             <h2 className="text-sm font-semibold">选集</h2>
             <Badge variant="secondary" className="rounded-full text-xs">
               第 {selectedEpisode + 1} 集 / 共 {totalEpisodes} 集
             </Badge>
           </div>
+        )}
 
-          <div className="flex items-center gap-2">
-            <Button size="sm" variant="secondary" className="rounded-full" onClick={onToggleOrder}>
-              {isReversed ? <ArrowUpDown className="size-4" /> : <ArrowDownUp className="size-4" />}
-              {isReversed ? '正序' : '倒序'}
-            </Button>
-
-            {pageRanges.length > 1 && (
-              <Select value={currentPageRange} onValueChange={onPageRangeChange}>
-                <SelectTrigger className="h-8 w-28 rounded-full bg-background/70">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {pageRanges.map(range => (
-                    <SelectItem key={range.value} value={range.value}>
-                      {range.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          </div>
-        </div>
-      )}
-
-      {hideHeader && (
         <div className="flex items-center gap-2">
           <Button size="sm" variant="secondary" className="rounded-full" onClick={onToggleOrder}>
             {isReversed ? <ArrowUpDown className="size-4" /> : <ArrowDownUp className="size-4" />}
@@ -115,7 +96,7 @@ export function PlayerEpisodePanel({
             </Select>
           )}
         </div>
-      )}
+      </div>
 
       <div className={`${listClassName} ${fillHeight ? 'md:flex-1 md:content-start' : ''}`}>
         {episodes.map(episode => {

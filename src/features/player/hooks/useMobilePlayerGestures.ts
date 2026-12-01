@@ -79,6 +79,7 @@ export function useMobilePlayerGestures({
   const sessionRef = useRef<GestureSession | null>(null)
   const longPressTimerRef = useRef<number | null>(null)
   const lastTapRef = useRef<TapRecord | null>(null)
+  const tapClearTimerRef = useRef<number | null>(null)
   const lockStateRef = useRef(false)
   const playbackRateBeforeLongPressRef = useRef<number>(1)
   const suppressClickUntilRef = useRef(0)
@@ -386,12 +387,14 @@ export function useMobilePlayerGestures({
           y: localY,
         }
 
-        window.setTimeout(() => {
+        if (tapClearTimerRef.current !== null) window.clearTimeout(tapClearTimerRef.current)
+        tapClearTimerRef.current = window.setTimeout(() => {
           const currentTap = lastTapRef.current
           if (!currentTap) return
           if (Date.now() - currentTap.timestamp >= TAP_TIME_TOLERANCE) {
             lastTapRef.current = null
           }
+          tapClearTimerRef.current = null
         }, TAP_TIME_TOLERANCE + 10)
       }
 
@@ -446,6 +449,10 @@ export function useMobilePlayerGestures({
 
     return () => {
       resetSession()
+      if (tapClearTimerRef.current !== null) {
+        window.clearTimeout(tapClearTimerRef.current)
+        tapClearTimerRef.current = null
+      }
       art.template.$player.removeEventListener('touchstart', onTouchStart)
       art.template.$player.removeEventListener('touchmove', onTouchMove)
       art.template.$player.removeEventListener('touchend', onTouchEnd)

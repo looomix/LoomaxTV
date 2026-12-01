@@ -108,8 +108,9 @@ const INITIAL_FILTER: TmdbFilterOptions = {
   // sortBy 默认为 undefined，表示按 TMDB 返回顺序不做排序
 }
 
-// 仅允许最新一次 TMDB 搜索写回结果，避免竞态导致旧结果覆盖新结果
+// 仅允许最新一次请求写回结果，避免竞态导致旧结果覆盖新结果
 let latestSearchRequestId = 0
+let latestRecommendationRequestId = 0
 
 export const useTmdbStore = create<TmdbState & TmdbActions>()(
   devtools(
@@ -606,6 +607,7 @@ export const useTmdbStore = create<TmdbState & TmdbActions>()(
         // 如果推荐来源未变化，不重新获取
         if (recommendationSourceId === id && recommendationSourceMediaType === mediaType) return
 
+        const requestId = ++latestRecommendationRequestId
         set(state => {
           state.loading.recommendations = true
         })
@@ -616,6 +618,7 @@ export const useTmdbStore = create<TmdbState & TmdbActions>()(
               ? await client.movies.recommendations(id, { language: getTmdbLanguage() })
               : await client.tvShows.recommendations(id, { language: getTmdbLanguage() })
 
+          if (requestId !== latestRecommendationRequestId) return
           set(state => {
             state.recommendations = res.results.map(i =>
               normalizeToMediaItem(i as unknown as Record<string, unknown>, mediaType),
@@ -625,6 +628,7 @@ export const useTmdbStore = create<TmdbState & TmdbActions>()(
             state.loading.recommendations = false
           })
         } catch (err: unknown) {
+          if (requestId !== latestRecommendationRequestId) return
           set(state => {
             state.error = (err as Error).message
             state.loading.recommendations = false

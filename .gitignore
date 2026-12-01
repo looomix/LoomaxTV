@@ -37,6 +37,7 @@ cf-dist*/
 
 # TypeScript build info
 *.tsbuildinfo
+vitest.config.ts.timestamp-*
 
 # Cloudflare D1 本地配置（含数据库 ID）
 wrangler.toml

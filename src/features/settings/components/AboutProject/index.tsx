@@ -27,7 +27,7 @@ export default function AboutProject() {
                 <LoomaxLogo size={56} className="drop-shadow-sm" />
               </div>
               <div className="space-y-1">
-                <h2 className="text-xl font-semibold tracking-tight md:text-2xl">Loomax TV</h2>
+                <h2 className="text-xl font-semibold tracking-tight md:text-2xl">LoomaxTV</h2>
                 <p className="text-muted-foreground text-sm">
                   LoomaxTV 初代版本：天蓝色界面的视频聚合播放应用。
                 </p>
@@ -112,7 +112,7 @@ export default function AboutProject() {
       </SettingsSection>
 
       <footer className="border-border/70 text-muted-foreground mt-1 border-t pt-4 text-center text-sm">
-        © {currentYear} Loomax TV
+        © {currentYear} LoomaxTV
       </footer>
     </SettingsPageShell>
   )

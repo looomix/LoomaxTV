@@ -317,10 +317,12 @@ export function useTmdbDetail<T extends TmdbMovieDetail | TmdbTvDetail>(
   const [detail, setDetail] = useState<T | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const requestSeqRef = useRef(0)
 
   const fetchDetail = useCallback(async () => {
     if (!id) return
 
+    const requestSeq = ++requestSeqRef.current
     setLoading(true)
     setError(null)
     const client = getTmdbClient()
@@ -367,16 +369,22 @@ export function useTmdbDetail<T extends TmdbMovieDetail | TmdbTvDetail>(
       const base = normalizeToMediaItem(rawData, mediaType)
       const fullDetail = { ...rawData, ...base } // 合并原始数据和归一化数据
 
+      if (requestSeq !== requestSeqRef.current) return
       setDetail(fullDetail as T)
     } catch (err: unknown) {
+      if (requestSeq !== requestSeqRef.current) return
       setError((err as Error).message || 'Fetch detail failed')
     } finally {
-      setLoading(false)
+      if (requestSeq === requestSeqRef.current) setLoading(false)
     }
   }, [id, mediaType, language])
 
   useEffect(() => {
     fetchDetail()
+    // id / 语言变化时让旧请求失效，避免慢响应覆盖新详情
+    return () => {
+      requestSeqRef.current += 1
+    }
   }, [fetchDetail])
 
   return { detail, loading, error, refetch: fetchDetail }

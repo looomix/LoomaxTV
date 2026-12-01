@@ -38,6 +38,11 @@ export function useEpisodePagination({
   const [currentPageRange, setCurrentPageRange] = useState('')
   const [episodesPerPage, setEpisodesPerPage] = useState(100)
 
+  // 用户在设置中修改默认排序后，常驻的播放页也应同步更新
+  useEffect(() => {
+    setIsReversed(defaultDescOrder)
+  }, [defaultDescOrder])
+
   useEffect(() => {
     const calculateEpisodesPerPage = () => {
       const width = window.innerWidth

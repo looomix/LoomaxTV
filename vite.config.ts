@@ -32,7 +32,7 @@ export default defineConfig({
 
           // UI 与动效
           if (id.includes('/framer-motion/')) return 'motion-vendor'
-          if (id.includes('/@radix-ui/')) return 'radix-vendor'
+          if (id.includes('/@radix-ui/') || id.includes('/radix-ui/')) return 'radix-vendor'
 
           // 其他常用库
           if (id.includes('/zustand/')) return 'state-vendor'
