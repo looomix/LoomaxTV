@@ -22,34 +22,35 @@ async function fetchWithTimeout(
   timeout: number,
   retry: number
 ): Promise<Response> {
+  const originalSignal = options.signal
+
+  // 外部已经取消时不再发起请求，避免无意义的重试
+  if (originalSignal?.aborted) {
+    throw new DOMException('Aborted', 'AbortError')
+  }
+
   const controller = new AbortController()
+  const handleExternalAbort = () => controller.abort(originalSignal?.reason)
+  originalSignal?.addEventListener('abort', handleExternalAbort, { once: true })
+
   const timeoutId = setTimeout(() => {
     controller.abort('request timeout')
   }, timeout)
 
-  // 合并外部signal和超时signal
-  const originalSignal = options.signal
-  if (originalSignal) {
-    originalSignal.addEventListener('abort', () => {
-      controller.abort(originalSignal.reason)
-    })
-  }
-
   try {
-    const response = await fetch(url, {
+    return await fetch(url, {
       ...options,
       signal: controller.signal,
     })
-    clearTimeout(timeoutId)
-    return response
   } catch (error) {
-    clearTimeout(timeoutId)
-
-    if (retry > 0 && (error as Error).name !== 'AbortError') {
+    const isAborted = Boolean(originalSignal?.aborted)
+    if (retry > 0 && !isAborted) {
       console.warn(`请求失败，正在重试 (剩余${retry}次):`, error)
       return fetchWithTimeout(url, options, timeout, retry - 1)
     }
-
     throw error
+  } finally {
+    clearTimeout(timeoutId)
+    originalSignal?.removeEventListener('abort', handleExternalAbort)
   }
 }

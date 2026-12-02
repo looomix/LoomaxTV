@@ -1,33 +1,33 @@
 <h1 align="center">
-  <img src="./public/favicon.svg" alt="LoomaxTV Logo" width="80"/><br/>
+  <img src="./public/favicon.svg" alt="LoomaxTV Logo" width="72"/><br/>
   LoomaxTV
 </h1>
 
 <p align="center">
-  现代化视频聚合搜索与播放前端 · 天蓝色主题 · 可选 Cloudflare D1 云端存储
+  视频搜索聚合与播放前端 · 多源搜索 · TMDB 匹配 · 可选 D1 云端同步
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="License"/></a>
   <img src="https://img.shields.io/badge/node-%3E%3D20-brightgreen" alt="Node.js >=20"/>
   <img src="https://img.shields.io/badge/pnpm-%3E%3D10-blue" alt="pnpm >=10"/>
-  <img src="https://img.shields.io/badge/vite-%5E6.3.5-yellowgreen" alt="Vite"/>
-  <img src="https://img.shields.io/badge/storage-D1-38bdf8" alt="Cloudflare D1"/>
-  <a href="https://github.com/looomix/LoomaxTV/stargazers"><img src="https://img.shields.io/github/stars/looomix/LoomaxTV?style=social" alt="GitHub stars"/></a>
+  <img src="https://img.shields.io/badge/react-19-61dafb" alt="React 19"/>
 </p>
 
----
+## 功能
 
-## ✨ 特性
+- **聚合搜索**：并发搜索多个视频源，实时展示进度、成功源数与分页结果，支持按源筛选。
+- **智能匹配**：接入 TMDB，按标题、年份、季数自动匹配各源片单，支持跨源切换并保持播放进度。
+- **播放体验**：基于 Artplayer + hls.js，支持选集分页、倍速、记住进度、自动下一集、移动端手势与小窗播放。
+- **个人数据**：收藏、观看历史、搜索历史、评分与标签管理，支持导入导出。
+- **源管理**：手动添加、批量导入、订阅远程源并定时刷新，内置健康检查与代理配置。
+- **可选云端存储**：部署到 Cloudflare Pages 并绑定 D1 后，数据可跨设备同步；默认使用本地存储。
 
-- 聚合搜索 · 流畅播放 · TMDB 智能匹配 · 收藏管理 · 视频源订阅 · 观看历史
-- 天蓝色品牌视觉，配套专属 Logo 与明暗双主题
-- **存储可插拔**：默认 localStorage；部署到 Cloudflare Pages 后可一键切换到 D1 云端存储
-- 响应式设计 · 多端适配 · 出色的 UI/UX
+## 技术栈
 
-## 🚀 快速开始
+React 19 · TypeScript · Vite 6 · Zustand · Tailwind CSS · Artplayer · hls.js · TMDB API · Cloudflare D1
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/looomix/LoomaxTV&build-command=pnpm%20build&install-command=pnpm%20install&output-directory=dist)
+## 本地运行
 
 ```bash
 pnpm install
@@ -35,67 +35,40 @@ cp .env.example .env
 pnpm dev
 ```
 
-> Docker、Cloudflare Pages（含 D1）、Netlify、本地开发等完整部署指南 → [docs/deployment.md](docs/deployment.md)
+构建与检查：
 
-## ☁️ Cloudflare D1 存储
+```bash
+pnpm build      # 类型检查 + 生产构建
+pnpm test       # 单元测试
+pnpm lint       # ESLint
+```
 
-部署到 Cloudflare Pages 并绑定 D1 数据库后，应用会自动探测 `/api/storage` 并切换到云端存储；视频源、设置、收藏、观看历史、搜索历史等全部通过 D1 持久化，同时保留本地副本作为离线缓存。
+## 部署
 
-简要流程（完整步骤见 [部署指南 · Cloudflare D1](docs/deployment.md#d1-云端存储可选)）：
+支持 Docker、Vercel、Netlify 与 Cloudflare Pages。完整步骤见 [部署指南](docs/deployment.md)。
 
-1. Cloudflare Dashboard → **存储和数据库 → D1 SQL 数据库** 创建数据库
-2. 在数据库的 **Explore Data** 中执行 [`db/schema.sql`](db/schema.sql)
-3. Pages 项目 → **设置 → 绑定** → 新增 D1 数据库绑定，变量名填写 `DB`
-4. （可选）设置构建环境变量 `LMAX_STORAGE_TYPE=d1` 强制启用；不设置则自动探测
-5. 重新部署，在 **设置 → 关于项目** 中可看到存储模式标识
+Cloudflare Pages + D1 简要流程：
 
-参考 Cloudflare Pages 绑定与 D1 初始化思路来自 MoonTV 的部署方案，存储适配层按本项目 zustand 架构重新实现。
+1. 在 Cloudflare 创建 D1 数据库，执行 [`db/schema.sql`](db/schema.sql)。
+2. Pages 项目绑定 D1，变量名为 `DB`。
+3. 重新部署。应用会自动探测 `/api/storage` 并切换到 D1；也可用 `LMAX_STORAGE_TYPE=d1` 强制启用。
 
-## 📖 文档
+## 目录结构
 
-| 文档 | 说明 |
-| ---- | ---- |
-| [部署指南](docs/deployment.md) | Docker / Vercel / Cloudflare Pages + D1 / Netlify / 本地开发 / 更新同步 |
-| [配置管理](docs/configuration.md) | 环境变量、`LMAX_STORAGE_TYPE`、TMDB 配置、完整配置导入 |
-| [TMDB Key 申请](docs/tmdb-key.md) | TMDB API Token 注册与获取教程 |
-| [视频源导入](docs/video-sources.md) | 导入方式、JSON 格式说明 |
-| [开发者指南](docs/development.md) | 技术栈、项目结构、代理架构、@loomax/cms-core |
+```
+src/
+  app/          # 入口、路由、布局
+  features/     # 首页、搜索、媒体详情、播放器、收藏、历史、设置
+  shared/       # 通用组件、hooks、store、配置与工具
+packages/
+  cms-core/     # 视频源聚合 SDK（搜索、详情、播放地址解析、代理适配）
+functions/      # Cloudflare Pages Functions（D1 存储接口）
+```
 
----
+## 免责声明
 
-## 📜 贡献与许可
+本项目仅提供视频搜索与播放的**前端源代码**，不提供、不托管、不分发任何影视内容，也不内置任何视频源。所有内容均来自使用者自行配置的第三方接口，使用者应确保其使用行为符合当地法律法规并自行承担相关责任。代码按「现状」提供，不附带任何明示或暗示的担保。
 
-欢迎通过 [Issue](https://github.com/looomix/LoomaxTV/issues) 或 [Pull Request](https://github.com/looomix/LoomaxTV/pulls) 参与贡献。本项目采用 [Apache License 2.0](LICENSE) 开源协议。
+## 许可
 
-## ⚠️ 免责声明
-
-本项目（以下简称「本项目」）是一个开源的视频搜索聚合前端源代码，仅提供视频搜索结果的展示与播放功能的代码实现。本项目不提供任何可直接使用的成品软件、在线服务或托管平台，使用者需自行获取源代码并完成部署。
-
-**本项目不提供、不托管、不上传、不存储、不分发、不缓存任何视频、音频、图片或其他受版权保护的内容。** 本项目源代码中不包含任何视频源地址或内容数据，所有搜索结果和播放内容均来自使用者自行配置的第三方视频源 API，本项目开发者不对这些第三方服务的合法性、可用性、安全性或内容质量承担任何责任。
-
-使用者在部署和使用本项目源代码时，应当：
-- 确保遵守所在国家或地区的法律法规
-- 自行承担部署、配置和使用第三方视频源的全部法律责任
-- 尊重内容创作者的知识产权和著作权
-- 不将本项目源代码用于任何违法、侵权或商业侵权用途
-- 对自行部署的实例及其产生的一切行为和后果承担全部责任
-
-如发现侵权内容，请直接联系原始内容提供方（第三方视频源运营者）处理。本项目开发者仅提供源代码，无法也无义务对使用者部署的实例或第三方内容进行审查、监控、删除或管控。
-
-**本项目源代码按「现状」（AS IS）提供，不附带任何明示或暗示的保证，包括但不限于对适销性、特定用途适用性和非侵权性的保证。** 开发者不对因部署、使用或无法使用本项目源代码而导致的任何直接、间接、附带、特殊或后果性损害承担责任，包括但不限于数据丢失、业务中断、利润损失、法律纠纷或其他商业损害。
-
-本项目开发者保留随时修改、暂停或终止本项目的权利，且无需事先通知。
-
-使用者获取、部署或以任何方式使用本项目源代码即表示已阅读、理解并同意本免责声明的全部内容。如不同意，请立即停止使用并删除相关代码及部署实例。
-
----
-
-<p align="center">
-  <a href="https://star-history.com/#looomix/LoomaxTV&Date">
-    <img src="https://api.star-history.com/svg?repos=looomix/LoomaxTV&type=Date" alt="Star History Chart" />
-  </a>
-</p>
-
-<p align="center">
-  如果本项目对你有帮助，欢迎 ⭐ Star 支持！
-</p>
+[Apache License 2.0](LICENSE)

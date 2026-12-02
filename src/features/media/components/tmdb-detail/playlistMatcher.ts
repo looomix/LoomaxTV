@@ -55,7 +55,14 @@ const toBigrams = (value: string): string[] => {
 const calcDiceSimilarity = (a: string, b: string): number => {
   if (!a || !b) return 0
   if (a === b) return 1
-  if (a.includes(b) || b.includes(a)) return 0.93
+
+  // 包含关系只有当两者长度接近时才算高相似；
+  // 否则「爱情」会命中「爱情公寓」这类短标题，造成误匹配。
+  if (a.includes(b) || b.includes(a)) {
+    const shorter = Math.min(a.length, b.length)
+    const longer = Math.max(a.length, b.length)
+    if (shorter / longer >= 0.6) return 0.93
+  }
 
   const aBigrams = toBigrams(a)
   const bBigrams = toBigrams(b)
@@ -303,6 +310,11 @@ export function buildPlaylistMatches({
 
     grouped.forEach((entries, sourceCode) => {
       const scoredEntries = entries
+        // 明确标注了其他季的条目直接排除，避免「第2季」匹配到第1季的资源
+        .filter(
+          entry =>
+            entry.seasonHints.length === 0 || entry.seasonHints.includes(season.season_number),
+        )
         .map(entry => applySeasonScore(entry, season.season_number))
         .sort((a, b) => b.score - a.score)
       seasonGrouped.set(sourceCode, scoredEntries)

@@ -8,6 +8,7 @@ import type { VideoSource } from '@loomax/cms-core'
 import type { VideoSourceSubscription } from '@/shared/types/subscription'
 import { useApiStore } from './apiStore'
 import { useSettingStore } from './settingStore'
+import { buildProxyRequestUrl } from '@/shared/config/api.config'
 import { INITIAL_CONFIG, type SubscriptionConfig } from '@/shared/config/initialConfig'
 
 // ==================== 工具函数 ====================
@@ -32,7 +33,12 @@ function buildSubscriptionSourceId(subscriptionId: string, index: number): strin
 
 /** 从远程 URL 拉取视频源列表 */
 async function fetchSourcesFromUrl(url: string): Promise<Partial<VideoSource>[]> {
-  const response = await fetch(url)
+  const { isProxyEnabled, proxyUrl } = useSettingStore.getState().network
+  // 与视频源加载保持一致：开启代理时走代理，避免跨域拉取订阅失败
+  const requestUrl = isProxyEnabled ? buildProxyRequestUrl(url, proxyUrl) : url
+  const response = await fetch(requestUrl, {
+    headers: { Accept: 'application/json, text/plain, */*' },
+  })
   if (!response.ok) {
     throw new Error(`HTTP ${response.status}: ${response.statusText}`)
   }

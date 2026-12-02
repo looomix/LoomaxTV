@@ -123,7 +123,7 @@ export function ContinueWatching() {
         </div>
         <NavLink
           className="text-primary hover:text-primary/80 group/title inline-flex items-center gap-0.5 text-xs font-medium transition-colors"
-          to="/continue-watching"
+          to="/history"
         >
           查看全部
           <ChevronRight className="size-3.5 transition-transform duration-200 group-hover/title:translate-x-0.5" />

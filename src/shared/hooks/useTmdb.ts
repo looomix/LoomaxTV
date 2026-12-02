@@ -3,6 +3,7 @@ import type { AppendToResponseMovieKey, AppendToResponseTvKey } from 'tmdb-ts'
 import { useTmdbStore } from '../store/tmdbStore'
 import { getTmdbClient, normalizeToMediaItem } from '../lib/tmdb'
 import { useSettingStore } from '../store/settingStore'
+import { isTmdbEnabled } from './useTmdbMode'
 import type { TmdbMediaType, TmdbMovieDetail, TmdbTvDetail } from '../types/tmdb'
 
 interface RecommendationSource {
@@ -97,7 +98,7 @@ export function useTmdbDiscover() {
 /**
  * 热映/热门 Hook
  */
-export function useTmdbNowPlaying() {
+export function useTmdbNowPlaying(enabled = true) {
   const movies = useTmdbStore(s => s.nowPlayingMovies)
   const tv = useTmdbStore(s => s.popularTv)
   const trending = useTmdbStore(s => s.trending)
@@ -107,10 +108,11 @@ export function useTmdbNowPlaying() {
   const fetchTrending = useTmdbStore(s => s.fetchTrending)
 
   useEffect(() => {
+    if (!enabled) return
     // 惰性加载，如果有数据暂不刷新，或者可以添加 forceRefresh 参数
     if (movies.length === 0) fetchNowPlaying()
     if (trending.length === 0) fetchTrending()
-  }, [fetchNowPlaying, fetchTrending, movies.length, trending.length])
+  }, [enabled, fetchNowPlaying, fetchTrending, movies.length, trending.length])
 
   return {
     movies,
@@ -320,14 +322,20 @@ export function useTmdbDetail<T extends TmdbMovieDetail | TmdbTvDetail>(
   const requestSeqRef = useRef(0)
 
   const fetchDetail = useCallback(async () => {
-    if (!id) return
+    // TMDB 未启用时不再发起请求，避免产生未处理的 Token 缺失错误
+    if (!id || !isTmdbEnabled()) {
+      setDetail(null)
+      setLoading(false)
+      setError(null)
+      return
+    }
 
     const requestSeq = ++requestSeqRef.current
     setLoading(true)
     setError(null)
-    const client = getTmdbClient()
 
     try {
+      const client = getTmdbClient()
       let data: unknown
       const movieAppendToResponse: AppendToResponseMovieKey[] = [
         'credits',

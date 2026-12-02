@@ -18,42 +18,40 @@ export function parsePlayUrl(vodPlayUrl: string, vodPlayFrom?: string): ParsedEp
     return { urls: [], names: [] }
   }
 
-  const playSources = vodPlayUrl.split('$$$')
+  const playSources = vodPlayUrl.split('$$$').filter(source => source.trim() !== '')
   const playFroms = (vodPlayFrom || '').split('$$$')
 
   if (playSources.length === 0) {
     return { urls: [], names: [] }
   }
 
-  // 优先选择包含 m3u8 的源
+  // 优先选择标注为 m3u8 的播放线路；没有标注时回退到最后一条线路
   let sourceIndex = playFroms.findIndex(from => from.toLowerCase().includes('m3u8'))
-
-  // 如果没找到，默认使用最后一个
-  if (sourceIndex === -1) {
+  if (sourceIndex === -1 || sourceIndex >= playSources.length) {
     sourceIndex = playSources.length - 1
   }
 
-  // 确保索引在有效范围内
-  if (sourceIndex >= playSources.length) {
-    sourceIndex = playSources.length - 1
-  }
+  const mainSource = playSources[sourceIndex] ?? ''
+  const episodes = mainSource.split('#')
 
-  const mainSource = playSources[sourceIndex]
-  const episodeList = mainSource.split('#')
-
-  const urls = episodeList
-    .map(ep => {
-      const parts = ep.split('$')
-      return parts.length > 1 ? parts[1] : ''
+  // 名称与地址必须成对解析，过滤掉无效地址时同步丢弃对应名称，
+  // 否则选集名称会和实际播放地址错位。
+  const parsed = episodes
+    .map((episode, index) => {
+      const parts = episode.split('$')
+      const name = parts.length > 1 ? parts[0].trim() : ''
+      const url = parts.length > 1 ? parts.slice(1).join('$').trim() : ''
+      return {
+        name: name || `第${index + 1}集`,
+        url,
+      }
     })
-    .filter(url => url && (url.startsWith('http://') || url.startsWith('https://')))
+    .filter(episode => episode.url.startsWith('http://') || episode.url.startsWith('https://'))
 
-  const names = episodeList.map((ep, index) => {
-    const parts = ep.split('$')
-    return parts.length > 1 ? parts[0] : `第${index + 1}集`
-  })
-
-  return { urls, names }
+  return {
+    urls: parsed.map(episode => episode.url),
+    names: parsed.map(episode => episode.name),
+  }
 }
 
 /**

@@ -110,6 +110,7 @@ const INITIAL_FILTER: TmdbFilterOptions = {
 
 // 仅允许最新一次请求写回结果，避免竞态导致旧结果覆盖新结果
 let latestSearchRequestId = 0
+let latestDiscoverRequestId = 0
 let latestRecommendationRequestId = 0
 
 export const useTmdbStore = create<TmdbState & TmdbActions>()(
@@ -168,7 +169,6 @@ export const useTmdbStore = create<TmdbState & TmdbActions>()(
 
       // Actions
       fetchGenresAndCountries: async () => {
-        const client = getTmdbClient()
         const currentLang = getTmdbLanguage()
         // 仅在语言未变且已缓存时跳过
         if (get().movieGenres.length > 0 && get().genresLanguage === currentLang) return
@@ -177,6 +177,7 @@ export const useTmdbStore = create<TmdbState & TmdbActions>()(
           state.loading.genres = true
         })
         try {
+          const client = getTmdbClient()
           const [movieGenres, tvGenres, countries] = await Promise.all([
             client.genres.movies({ language: getTmdbLanguage() }),
             client.genres.tvShows({ language: getTmdbLanguage() }),
@@ -204,7 +205,6 @@ export const useTmdbStore = create<TmdbState & TmdbActions>()(
 
       search: async (query: string, page = 1) => {
         const requestId = ++latestSearchRequestId
-        const client = getTmdbClient()
         set(state => {
           state.searchQuery = query
           state.loading.search = true
@@ -212,6 +212,7 @@ export const useTmdbStore = create<TmdbState & TmdbActions>()(
         })
 
         try {
+          const client = getTmdbClient()
           const res = await client.search.multi({
             query,
             page,
@@ -255,8 +256,8 @@ export const useTmdbStore = create<TmdbState & TmdbActions>()(
       },
 
       fetchDiscover: async (page = 1) => {
-        const client = getTmdbClient()
         const { filterOptions } = get()
+        const requestId = ++latestDiscoverRequestId
 
         set(state => {
           state.loading.discover = true
@@ -264,6 +265,7 @@ export const useTmdbStore = create<TmdbState & TmdbActions>()(
         })
 
         try {
+          const client = getTmdbClient()
           // 根据 mediaType 决定调用哪个 discover 接口
           const mediaType = filterOptions.mediaType === 'tv' ? 'tv' : 'movie'
 
@@ -351,6 +353,8 @@ export const useTmdbStore = create<TmdbState & TmdbActions>()(
             totalResults = res.total_results
           }
 
+          if (requestId !== latestDiscoverRequestId) return
+
           set(state => {
             state.discoverResults = page > 1 ? [...state.discoverResults, ...allResults] : allResults
             state.discoverPagination = {
@@ -362,6 +366,7 @@ export const useTmdbStore = create<TmdbState & TmdbActions>()(
           })
         } catch (err: unknown) {
           console.error('Discover failed:', err)
+          if (requestId !== latestDiscoverRequestId) return
           set(state => {
             state.error = (err as Error).message || 'Discover failed'
             state.loading.discover = false
@@ -370,12 +375,12 @@ export const useTmdbStore = create<TmdbState & TmdbActions>()(
       },
 
       fetchNowPlaying: async () => {
-        const client = getTmdbClient()
         set(state => {
           state.loading.nowPlaying = true
         })
 
         try {
+          const client = getTmdbClient()
           // 并行获取电影热映和剧集热门
           const [moviesRes, tvRes] = await Promise.all([
             client.movies.nowPlaying({ language: getTmdbLanguage() }),
@@ -401,12 +406,12 @@ export const useTmdbStore = create<TmdbState & TmdbActions>()(
 
       // 电影：最受欢迎
       fetchPopularMovies: async () => {
-        const client = getTmdbClient()
         set(state => {
           state.loading.popularMovies = true
         })
 
         try {
+          const client = getTmdbClient()
           const res = await client.movies.popular({ language: getTmdbLanguage() })
           set(state => {
             state.popularMovies = res.results.map(i =>
@@ -424,12 +429,12 @@ export const useTmdbStore = create<TmdbState & TmdbActions>()(
 
       // 电影：口碑最佳
       fetchTopRatedMovies: async () => {
-        const client = getTmdbClient()
         set(state => {
           state.loading.topRatedMovies = true
         })
 
         try {
+          const client = getTmdbClient()
           const res = await client.movies.topRated({ language: getTmdbLanguage() })
           set(state => {
             state.topRatedMovies = res.results.map(i =>
@@ -447,12 +452,12 @@ export const useTmdbStore = create<TmdbState & TmdbActions>()(
 
       // 电影：即将上映
       fetchUpcomingMovies: async () => {
-        const client = getTmdbClient()
         set(state => {
           state.loading.upcomingMovies = true
         })
 
         try {
+          const client = getTmdbClient()
           const res = await client.movies.upcoming({ language: getTmdbLanguage() })
           set(state => {
             state.upcomingMovies = res.results.map(i =>
@@ -470,12 +475,12 @@ export const useTmdbStore = create<TmdbState & TmdbActions>()(
 
       // 剧集：最受欢迎
       fetchPopularTv: async () => {
-        const client = getTmdbClient()
         set(state => {
           state.loading.popularTv = true
         })
 
         try {
+          const client = getTmdbClient()
           const res = await client.tvShows.popular({ language: getTmdbLanguage() })
           set(state => {
             state.popularTv = res.results.map(i =>
@@ -493,12 +498,12 @@ export const useTmdbStore = create<TmdbState & TmdbActions>()(
 
       // 剧集：口碑最佳
       fetchTopRatedTv: async () => {
-        const client = getTmdbClient()
         set(state => {
           state.loading.topRatedTv = true
         })
 
         try {
+          const client = getTmdbClient()
           const res = await client.tvShows.topRated({ language: getTmdbLanguage() })
           set(state => {
             state.topRatedTv = res.results.map(i =>
@@ -516,12 +521,12 @@ export const useTmdbStore = create<TmdbState & TmdbActions>()(
 
       // 剧集：今日播出
       fetchAiringTodayTv: async () => {
-        const client = getTmdbClient()
         set(state => {
           state.loading.airingTodayTv = true
         })
 
         try {
+          const client = getTmdbClient()
           const res = await client.tvShows.airingToday({ language: getTmdbLanguage() })
           set(state => {
             state.airingTodayTv = res.results.map(i =>
@@ -538,12 +543,12 @@ export const useTmdbStore = create<TmdbState & TmdbActions>()(
       },
 
       fetchTrending: async (timeWindow = 'day') => {
-        const client = getTmdbClient()
         set(state => {
           state.loading.trending = true
         })
 
         try {
+          const client = getTmdbClient()
           const res = await client.trending.trending('all', timeWindow as 'day' | 'week', {
             language: getTmdbLanguage(),
           })
@@ -601,7 +606,6 @@ export const useTmdbStore = create<TmdbState & TmdbActions>()(
 
       // 推荐：根据指定的 movie/tv 获取推荐列表
       fetchRecommendations: async (id: number, mediaType: 'movie' | 'tv') => {
-        const client = getTmdbClient()
         const { recommendationSourceId, recommendationSourceMediaType } = get()
 
         // 如果推荐来源未变化，不重新获取
@@ -613,6 +617,7 @@ export const useTmdbStore = create<TmdbState & TmdbActions>()(
         })
 
         try {
+          const client = getTmdbClient()
           const res =
             mediaType === 'movie'
               ? await client.movies.recommendations(id, { language: getTmdbLanguage() })

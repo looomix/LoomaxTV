@@ -28,6 +28,10 @@ export function useDirectSearch() {
   const [successfulSourcesInCurrentPage, setSuccessfulSourcesInCurrentPage] = useState<Set<string>>(new Set())
   // 新增：请求版本号，用于处理竞态条件
   const requestVersionRef = useRef(0)
+  // 已完成源集合（与 state 同步，但可在事件回调中直接读取，避免在 setState 更新函数里做副作用）
+  const completedSourcesRef = useRef<Set<string>>(new Set())
+  // 已合并结果的唯一键，避免翻页时重复追加同一部影片
+  const resultKeysRef = useRef<Set<string>>(new Set())
 
   const { videoAPIs } = useApiStore()
   const cmsClient = useCmsClient()
@@ -53,10 +57,13 @@ export function useDirectSearch() {
     if (page === 1) {
       setDirectResults([])
       sourcePaginationCacheRef.current.clear()
+      completedSourcesRef.current = new Set()
+      resultKeysRef.current = new Set()
       setCompletedSourcesInCurrentPage(new Set())
       setSuccessfulSourcesInCurrentPage(new Set())
     } else {
       // 翻页时清空当前页的已完成记录
+      completedSourcesRef.current = new Set()
       setCompletedSourcesInCurrentPage(new Set())
       setSuccessfulSourcesInCurrentPage(new Set())
     }
@@ -89,13 +96,10 @@ export function useDirectSearch() {
       // 超时时，将所有需要请求的源标记为已完成
       // 这样可以避免因为某些源无响应而卡住
       if (sourcesToFetchRef.current.length > 0) {
-        setCompletedSourcesInCurrentPage(prev => {
-          const newSet = new Set(prev)
-          sourcesToFetchRef.current.forEach(source => {
-            newSet.add(source.id)
-          })
-          return newSet
+        sourcesToFetchRef.current.forEach(source => {
+          completedSourcesRef.current.add(source.id)
         })
+        setCompletedSourcesInCurrentPage(new Set(completedSourcesRef.current))
         setSearchProgress({
           completed: totalRequestedSources,
           total: totalRequestedSources,
@@ -115,17 +119,13 @@ export function useDirectSearch() {
       if (event.source?.id) {
         const sourceId = event.source.id
         const isInCurrentFetch = sourcesToFetchRef.current.some(s => s.id === sourceId)
-        if (isInCurrentFetch) {
-          setCompletedSourcesInCurrentPage(prev => {
-            // 避免重复添加
-            if (prev.has(sourceId)) return prev
-            const newSet = new Set([...prev, sourceId])
-            // 实时更新搜索进度
-            setSearchProgress({
-              completed: newSet.size,
-              total: totalRequestedSources,
-            })
-            return newSet
+        if (isInCurrentFetch && !completedSourcesRef.current.has(sourceId)) {
+          completedSourcesRef.current.add(sourceId)
+          setCompletedSourcesInCurrentPage(new Set(completedSourcesRef.current))
+          // 实时更新搜索进度
+          setSearchProgress({
+            completed: completedSourcesRef.current.size,
+            total: totalRequestedSources,
           })
         }
       }
@@ -149,20 +149,28 @@ export function useDirectSearch() {
         }
       }
 
-      setDirectResults(prev => {
-        // 累积所有源的结果
-        return [...prev, ...event.items]
-      })
+      if (event.items.length > 0) {
+        const newItems = event.items.filter(item => {
+          const key = `${item.source_code || 'unknown'}::${item.vod_id}`
+          if (resultKeysRef.current.has(key)) return false
+          resultKeysRef.current.add(key)
+          return true
+        })
 
-      // 记录成功返回结果的源（有结果的源才算成功）
-      if (event.source?.id && event.items.length > 0) {
-        const sourceId = event.source.id
-        const isInCurrentFetch = sourcesToFetchRef.current.some(s => s.id === sourceId)
-        if (isInCurrentFetch) {
-          setSuccessfulSourcesInCurrentPage(prev => {
-            if (prev.has(sourceId)) return prev
-            return new Set([...prev, sourceId])
-          })
+        if (newItems.length > 0) {
+          setDirectResults(prev => [...prev, ...newItems])
+        }
+
+        // 记录成功返回结果的源（有结果的源才算成功）
+        if (event.source?.id) {
+          const sourceId = event.source.id
+          const isInCurrentFetch = sourcesToFetchRef.current.some(s => s.id === sourceId)
+          if (isInCurrentFetch) {
+            setSuccessfulSourcesInCurrentPage(prev => {
+              if (prev.has(sourceId)) return prev
+              return new Set([...prev, sourceId])
+            })
+          }
         }
       }
 
@@ -230,13 +238,10 @@ export function useDirectSearch() {
       })
       .finally(() => {
         // 强制将所有本次请求的源标记为完成，防止因某些源无响应或错误信息不完整而卡住
-        setCompletedSourcesInCurrentPage(prev => {
-          const newSet = new Set(prev)
-          sourcesToFetchRef.current.forEach(source => {
-            newSet.add(source.id)
-          })
-          return newSet
+        sourcesToFetchRef.current.forEach(source => {
+          completedSourcesRef.current.add(source.id)
         })
+        setCompletedSourcesInCurrentPage(new Set(completedSourcesRef.current))
         setSearchProgress({
           completed: totalRequestedSources,
           total: totalRequestedSources,
@@ -274,20 +279,26 @@ export function useDirectSearch() {
       totalResults: 0,
     })
     setHasMore(true)
+    completedSourcesRef.current = new Set()
     setCompletedSourcesInCurrentPage(new Set())
     setSuccessfulSourcesInCurrentPage(new Set())
     sourcesToFetchRef.current = []
     sourcePaginationCacheRef.current.clear()
+    resultKeysRef.current = new Set()
   }, [])
 
-  // Cleanup on unmount
+  // Cleanup on unmount：只中止请求和定时器，不再更新已卸载组件的 state
   useEffect(() => {
     return () => {
-      abortDirectSearch()
-      clearDirectSearchState()
+      abortCtrlRef.current?.abort()
+      abortCtrlRef.current = null
+      if (timeOutTimer.current) {
+        clearTimeout(timeOutTimer.current)
+        timeOutTimer.current = null
+      }
       requestVersionRef.current = 0
     }
-  }, [abortDirectSearch, clearDirectSearchState])
+  }, [])
 
   // 计算当前页是否已完成（所有源都已返回）
   const isCurrentPageComplete = useMemo(() => {

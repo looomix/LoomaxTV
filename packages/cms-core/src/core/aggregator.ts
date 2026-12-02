@@ -52,7 +52,7 @@ export function createAggregatedSearch(
       }
       signal.addEventListener('abort', () => {
         aborted = true
-      })
+      }, { once: true })
     }
 
     const seen = new Set<string>()
@@ -110,7 +110,7 @@ export function createAggregatedSearch(
       const abortPromise = new Promise<VideoItem[]>((_, reject) => {
         signal.addEventListener('abort', () => {
           reject(new DOMException('Aborted', 'AbortError'))
-        })
+        }, { once: true })
       })
       return Promise.race([allPromise, abortPromise])
     }

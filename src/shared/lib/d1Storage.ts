@@ -56,6 +56,9 @@ export function resolveStorageMode(): Promise<StorageMode> {
     if (forced === 'local') return 'local'
     if (forced === 'd1') return 'd1'
 
+    // 本地 vite dev server 没有 Pages Functions，探测只会得到 404，直接使用本地存储
+    if (import.meta.env.DEV) return 'local'
+
     if (typeof fetch !== 'function') return 'local'
 
     try {

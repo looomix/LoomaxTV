@@ -31,4 +31,4 @@ const app = (
   </ThemeProvider>
 )
 
-createRoot(root).render(import.meta.env.DEVELOPMENT ? <StrictMode>{app}</StrictMode> : app)
+createRoot(root).render(import.meta.env.DEV ? <StrictMode>{app}</StrictMode> : app)

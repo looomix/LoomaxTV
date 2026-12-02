@@ -60,8 +60,8 @@ export default function SearchHubView() {
     }, { replace: true })
   }, [modeParam, defaultMode, setSearchParams])
 
-  // Trending Hook（仅 TMDB 模式可用时调用）
-  const { trending } = useTmdbNowPlaying()
+  // Trending Hook（仅 TMDB 模式可用时才发起请求）
+  const { trending } = useTmdbNowPlaying(tmdbEnabled)
 
   // 动态更新页面标题
   useDocumentTitle(query ? `${query} - 搜索` : '搜索中心')
@@ -173,32 +173,26 @@ export default function SearchHubView() {
               </div>
               <div className="flex flex-wrap gap-2">
                 {searchHistory.map(item => (
-                  <button
+                  <div
                     key={item.id}
-                    type="button"
-                    className="bg-secondary hover:bg-secondary/80 text-secondary-foreground group inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition-colors"
-                    onClick={() => handleSearch(item.content)}
+                    className="bg-secondary text-secondary-foreground flex items-center gap-1 rounded-full py-1 pr-1 pl-3 text-sm"
                   >
-                    <span className="max-w-[10rem] truncate">{item.content}</span>
-                    <span
-                      role="button"
-                      tabIndex={0}
-                      className="text-muted-foreground hover:text-destructive -mr-1 shrink-0 rounded-full p-0.5 opacity-0 transition-all group-hover:opacity-100"
-                      onClick={e => {
-                        e.stopPropagation()
-                        removeSearchHistoryItem(item.id)
-                      }}
-                      onKeyDown={e => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault()
-                          e.stopPropagation()
-                          removeSearchHistoryItem(item.id)
-                        }
-                      }}
+                    <button
+                      type="button"
+                      className="max-w-[10rem] truncate text-left transition-opacity hover:opacity-80"
+                      onClick={() => handleSearch(item.content)}
+                    >
+                      {item.content}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`删除搜索记录 ${item.content}`}
+                      className="text-muted-foreground hover:text-destructive shrink-0 rounded-full p-1 transition-colors"
+                      onClick={() => removeSearchHistoryItem(item.id)}
                     >
                       <X size={12} />
-                    </span>
-                  </button>
+                    </button>
+                  </div>
                 ))}
               </div>
             </motion.div>
